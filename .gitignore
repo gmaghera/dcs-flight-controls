@@ -1,0 +1,23 @@
+# Third-party reference manuals / large PDFs
+reference/
+modules/*/reference/
+*.pdf
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / IDE state
+.vscode/
+.idea/
+
+# Logs & temporary files
+*.log
+*.tmp
+
+# OS clutter
+Thumbs.db
+Desktop.ini
+.DS_Store

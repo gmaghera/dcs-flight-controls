@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DCS Hub Remote Control</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0b1018;
+      color: #eef3fa;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px 0; }
+    .sub { color: #8ea1bd; font-size: 13px; margin-bottom: 16px; }
+    .card {
+      background: #121a26;
+      border: 1px solid #26354d;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #8ea1bd;
+      margin-bottom: 9px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    button {
+      min-width: 0;
+      background: #182334;
+      color: #cbd5e1;
+      border: 1.5px solid #2c405e;
+      border-radius: 9px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { color: #fff; border-color: #38bdf8; }
+    button.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    button.seat-active { background: #15803d; border-color: #4ade80; color: #fff; }
+    .search-row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      background: #0b1018;
+      border: 1.5px solid #2c405e;
+      color: #fff;
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: #38bdf8; }
+    .results { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .res-item {
+      background: #0d1420;
+      border: 1px solid #26354d;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .res-act { font-size: 14px; font-weight: 700; }
+    .res-ctl { font-size: 13px; color: #38bdf8; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>DCS Nest Hub Remote</h1>
+  <div class="sub">Controls what displays on your Nest Hub in real time (zero buttons on the Hub screen).</div>
+
+  <div class="card">
+    <div class="lbl">Aircraft / Seat</div>
+    <div class="grid3">
+      <button data-mod="ah-64d-cpg" onclick="send({mod:'ah-64d-cpg'})">AH-64D CP/G</button>
+      <button data-mod="ah-64d-plt" onclick="send({mod:'ah-64d-plt'})">AH-64D Pilot</button>
+      <button data-mod="ka-50-iii" onclick="send({mod:'ka-50-iii'})">Ka-50 III</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Hub Display Page (Giant Print)</div>
+    <div class="grid2">
+      <button data-view="stick-combat" onclick="send({view:'stick-combat', q:''})">Stick — Combat</button>
+      <button data-view="stick-base" onclick="send({view:'stick-base', q:''})">Stick — View &amp; Base</button>
+      <button data-view="george" onclick="send({view:'george', q:''})">George AI Modes</button>
+      <button data-view="weapons" onclick="send({view:'weapons', q:''})">TEDAC &amp; Weapons</button>
+      <button data-view="hud" onclick="send({view:'hud', q:''})">Live Flight HUD</button>
+      <button data-view="diagram" onclick="send({view:'diagram', q:''})">Full Diagram PNG</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Look Up Any Command (Pushes Big Cards to Hub)</div>
+    <div class="search-row">
+      <input id="q" type="text" placeholder="Type: polarity, laser, trim, zoom, gun..." oninput="onSearch()" />
+      <button onclick="clearSearch()">Clear</button>
+    </div>
+    <div id="results" class="results"></div>
+  </div>
+
+  <div class="card">
+    <div class="lbl">Hub Brightness Theme</div>
+    <div class="grid2">
+      <button data-theme="dark" onclick="send({theme:'dark'})">Dark Cockpit</button>
+      <button data-theme="light" onclick="send({theme:'light'})">High-Contrast Light</button>
+    </div>
+  </div>
+
+  <script>
+    let allControls = {};
+    let curUi = { mod: 'ah-64d-cpg', view: 'stick-combat', query: '', theme: 'dark' };
+    let searchTimer = null;
+
+    async function send(params) {
+      const qs = new URLSearchParams(params).toString();
+      curUi = await (await fetch('/api/set?' + qs)).json();
+      syncButtons();
+      renderLocalResults();
+    }
+
+    function onSearch() {
+      const val = document.getElementById('q').value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => send({ q: val }), 180);
+      renderLocalResults();
+    }
+
+    function clearSearch() {
+      document.getElementById('q').value = '';
+      send({ q: '', view: 'stick-combat' });
+    }
+
+    function syncButtons() {
+      document.querySelectorAll('button[data-mod]').forEach(b => b.classList.toggle('seat-active', b.dataset.mod === curUi.mod));
+      document.querySelectorAll('button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === curUi.view));
+      document.querySelectorAll('button[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === curUi.theme));
+    }
+
+    function renderLocalResults() {
+      const mod = allControls[curUi.mod];
+      const box = document.getElementById('results');
+      const q = (document.getElementById('q').value || '').trim().toLowerCase();
+      if (!mod || !q) { box.innerHTML = ''; return; }
+      const hits = mod.items.filter(it => (it.action + ' ' + it.control + ' ' + it.where).toLowerCase().includes(q)).slice(0, 6);
+      box.innerHTML = hits.map(it => `
+        <div class="res-item">
+          <div class="res-act">${it.action} <span style="color:#fbbf24;font-size:11px;">(${it.device})</span></div>
+          <div class="res-ctl">${it.control}</div>
+        </div>
+      `).join('') || '<div style="color:#8ea1bd;font-size:13px;">No matches.</div>';
+    }
+
+    async function init() {
+      allControls = await (await fetch('/api/controls')).json();
+      const s = await (await fetch('/api/state')).json();
+      if (s.ui) {
+        curUi = s.ui;
+        document.getElementById('q').value = curUi.query || '';
+      }
+      syncButtons();
+    }
+    init();
+  </script>
+</body>
+</html>

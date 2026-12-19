@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DCS Hub Display</title>
+  <style>
+    :root {
+      --bg: #04070d;
+      --panel: #0d1523;
+      --border: #334c70;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --green: #4ade80;
+      --amber: #fde047;
+      --box-bg: #101b2e;
+      --art-filter: invert(0.95) hue-rotate(180deg) brightness(1.32) contrast(1.2);
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #94a3b8;
+      --text: #0f172a;
+      --muted: #334155;
+      --accent: #0284c7;
+      --green: #15803d;
+      --amber: #b45309;
+      --box-bg: #ffffff;
+      --art-filter: contrast(1.25);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      cursor: none;
+    }
+    .screen {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+
+    /* Zero-Button Status Banner (Pure Readout Only) */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .banner-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tag {
+      font-size: 16px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 6px;
+      background: #15803d;
+      color: #ffffff;
+    }
+    .telem {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #475569; }
+    .dot.live { background: var(--green); box-shadow: 0 0 12px var(--green); }
+    .ti { display: flex; align-items: baseline; gap: 5px; }
+    .tl { font-size: 13px; font-weight: 800; color: var(--muted); }
+    .tv { font-size: 24px; font-weight: 900; color: var(--green); }
+
+    /* Views */
+    .stage { flex: 1; min-height: 0; display: flex; }
+    .view { display: none; flex: 1; min-height: 0; }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* GIANT STICK MAP */
+    .stick-panel {
+      flex: 1;
+      min-height: 0;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .stick-panel svg { width: 100%; height: 100%; display: block; }
+    .stick-art { filter: var(--art-filter); }
+
+    /* GIANT GEORGE AI PAGE */
+    .big-table-wrap {
+      flex: 1;
+      min-height: 0;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .big-table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+    }
+    .big-table th {
+      text-align: left;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--amber);
+      padding: 6px 12px 10px 12px;
+      border-bottom: 3px solid var(--border);
+    }
+    .big-table td {
+      font-size: 25px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-bottom: 1.5px solid var(--border);
+      color: var(--text);
+    }
+    .big-table td:first-child {
+      color: var(--accent);
+      white-space: nowrap;
+      width: 28%;
+    }
+    .big-table tr:last-child td { border-bottom: none; }
+
+    /* GIANT FULL-SCREEN 4-GAUGE HUD */
+    .giant-hud {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+    .g-card {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .g-lbl {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+    .g-val {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 112px;
+      font-weight: 900;
+      line-height: 1.02;
+      color: var(--green);
+    }
+    .g-unit {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    /* GIANT LOOKUP RESULTS (NO SCROLL NEEDED) */
+    .lookup-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+    }
+    .lookup-grid.one {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+    }
+    .lookup-grid.one .l-card { align-items: center; text-align: center; padding: 32px; gap: 18px; }
+    .lookup-grid.one .l-dev { font-size: 24px; }
+    .lookup-grid.one .l-action { font-size: 48px; }
+    .lookup-grid.one .l-where { font-size: 56px; }
+    .lookup-grid.two {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+    }
+    .lookup-grid.two .l-action { font-size: 36px; }
+    .lookup-grid.two .l-where { font-size: 36px; }
+    .l-card {
+      background: var(--panel);
+      border: 3px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+    .l-dev {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+    .l-action {
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .l-where {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* FULL PNG DIAGRAM */
+    .full-png {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+    .full-png img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <header class="banner">
+      <div class="banner-title">
+        <span id="b-seat" class="tag">AH-64D CP/G</span>
+        <span id="b-page">Stick — Combat</span>
+      </div>
+      <div class="telem">
+        <span id="live-dot" class="dot"></span>
+        <div class="ti"><span class="tl">G/S</span><span id="t-gs" class="tv">--</span></div>
+        <div class="ti"><span class="tl">AGL</span><span id="t-agl" class="tv">--</span></div>
+        <div class="ti"><span class="tl">HDG</span><span id="t-hdg" class="tv">---</span></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- STICK MAP (SPLIT INTO 5-6 GIANT LABELS PER PAGE) -->
+      <section id="view-stick" class="view active">
+        <div class="stick-panel">
+          <svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet">
+            <text x="415" y="24" text-anchor="middle" fill="var(--muted)" font-size="16" font-weight="900">FRONT FACE</text>
+            <text x="598" y="24" text-anchor="middle" fill="var(--muted)" font-size="16" font-weight="900">TRIGGERS</text>
+            <line x1="514" y1="30" x2="514" y2="290" stroke="var(--border)" stroke-width="2" stroke-dasharray="6,6" />
+            <image class="stick-art" x="322" y="34" width="356" height="345" href="/assets/stick_clean.png" />
+            <g id="stick-pins"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- GEORGE AI GIANT PRINT -->
+      <section id="view-george" class="view">
+        <div class="big-table-wrap">
+          <table class="big-table">
+            <thead>
+              <tr>
+                <th>Thumb Hat (Left Side)</th>
+                <th>FLT (Flight Mode)</th>
+                <th>H-B (Hover &lt; 10 kts)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Push IN</td><td colspan="2">Show / Hide George AI Compass</td></tr>
+              <tr><td>Tap Left</td><td colspan="2">Cycle Mode: &nbsp;FLT &rarr; H-B &rarr; CMBT</td></tr>
+              <tr><td>Tap Up / Down</td><td>Speed + / &minus; (G/S)</td><td>Altitude &plusmn;10 ft (0 = Land)</td></tr>
+              <tr><td>Hold Up / Down</td><td>Altitude + / &minus;</td><td>Creep Fwd / Back</td></tr>
+              <tr><td>Hold Left / Right</td><td>Turn Heading</td><td>Slide Left / Right</td></tr>
+              <tr><td>Tap Right</td><td>Direct to Next WP</td><td>Turn Nose Where Looking</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TEDAC & WEAPONS GIANT PRINT -->
+      <section id="view-weapons" class="view">
+        <div class="big-table-wrap">
+          <table class="big-table">
+            <thead>
+              <tr><th>Function</th><th>Control</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>TEDAC Zoom</td><td><strong>E</strong> Wide &nbsp;&rarr;&nbsp; <strong>M</strong> Med &nbsp;&rarr;&nbsp; <strong>N</strong> Narrow &nbsp;&rarr;&nbsp; <strong>Z</strong> Zoom</td></tr>
+              <tr><td>FLIR / TV / Polarity</td><td>Upper Flip Trigger (<strong>F</strong> / <strong>T</strong>) &nbsp;&bull;&nbsp; <strong>P</strong> = Polarity</td></tr>
+              <tr><td>Sight Slave (Gun HMD)</td><td><strong>RShift + S</strong> &nbsp;(Follows Helmet View)</td></tr>
+              <tr><td>Lock Targets 1, 2, 3</td><td><strong>Center Hat Push IN</strong> &nbsp;(Top-Right Push = Drop / Snap Back)</td></tr>
+              <tr><td>Next Target (Ripple)</td><td><strong>Red Round Button</strong> &nbsp;(or <strong>X</strong>)</td></tr>
+              <tr><td>Laser &amp; Fire</td><td><strong>Half Trigger / Q</strong> = Laser &nbsp;&bull;&nbsp; <strong>Full</strong> = Fire</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LIVE HUD GIANT 4-GAUGE -->
+      <section id="view-hud" class="view">
+        <div class="giant-hud">
+          <div class="g-card"><div class="g-lbl">GROUND SPEED</div><div id="h-gs" class="g-val">--</div><div class="g-unit">KNOTS</div></div>
+          <div class="g-card"><div class="g-lbl">RADAR ALT (AGL)</div><div id="h-agl" class="g-val">--</div><div class="g-unit">FEET</div></div>
+          <div class="g-card"><div class="g-lbl">HEADING</div><div id="h-hdg" class="g-val">---</div><div class="g-unit">DEGREES</div></div>
+          <div class="g-card"><div class="g-lbl">VERT SPEED</div><div id="h-vvi" class="g-val">--</div><div class="g-unit">FT / MIN</div></div>
+        </div>
+      </section>
+
+      <!-- LOOKUP RESULTS GIANT CARDS -->
+      <section id="view-lookup" class="view">
+        <div id="lookup-grid" class="lookup-grid"></div>
+      </section>
+
+      <!-- FULL PNG DIAGRAM -->
+      <section id="view-diagram" class="view">
+        <div class="full-png">
+          <img id="full-png-img" src="/diagrams/ah-64d_cpg_diagram.png" alt="Full Diagram" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Stick image at x=322, y=34, w=356, h=345 (source 360x349)
+    const sx = x => +(322 + (x / 360) * 356).toFixed(1);
+    const sy = y => +(34 + (y / 349) * 345).toFixed(1);
+
+    const MOD_LABELS = { 'ah-64d-cpg': 'AH-64D CP/G', 'ah-64d-plt': 'AH-64D Pilot', 'ka-50-iii': 'Ka-50 III' };
+    const PAGE_LABELS = {
+      'stick-combat': 'Stick — Combat & Flight',
+      'stick-base': 'Stick — View & Base',
+      'george': 'George AI Pilot',
+      'weapons': 'TEDAC & Weapons Keys',
+      'hud': 'Live Flight Gauges',
+      'lookup': 'Command Lookup',
+      'diagram': 'Full Joystick Diagram'
+    };
+
+    let allControls = {};
+    let lastRev = -1;
+    let ui = { mod: 'ah-64d-cpg', view: 'stick-combat', query: '', theme: 'dark' };
+
+    function getGiantPins(mod, view) {
+      if (view === 'stick-base') {
+        const f1Title = mod === 'ah-64d-cpg' ? 'Turn On TADS' : (mod === 'ah-64d-plt' ? 'Tail Wheel Lock' : 'Base Button F1');
+        const f2Title = mod === 'ka-50-iii' ? 'HMS On / Off' : 'Helmet Sight';
+        const f3Sub = mod === 'ka-50-iii' ? 'F2=HMS · F3=Gear' : 'Mid Base (F2) · I Key';
+        return [
+          { color:'#38bdf8', tx:sx(87),  ty:sy(35),  side:'left',  bx:314, by:90,  w:306, title:'Look Around',      sub:'Top-Left Ministick' },
+          { color:'#818cf8', tx:sx(183), ty:sy(244), side:'left',  bx:314, by:250, w:306, title:f1Title,            sub:'Left Base Button (F1)' },
+          { color:'#c084fc', tx:sx(186), ty:sy(286), side:'left',  bx:314, by:405, w:306, title:'Cockpit Zoom',     sub:'Left Base Switch' },
+          { color:'#4ade80', tx:sx(278), ty:sy(174), side:'right', bx:686, by:170, w:306, title:'Re-Center View',   sub:'Bottom Pinky Button' },
+          { color:'#f472b6', tx:sx(206), ty:sy(240), side:'right', bx:686, by:345, w:306, title:f2Title,            sub:f3Sub },
+        ];
+      }
+      // stick-combat (6 giant boxes!)
+      if (mod === 'ah-64d-cpg') {
+        return [
+          { color:'#fb7185', tx:sx(86),  ty:sy(66),  side:'left',  bx:314, by:95,  w:306, title:'Next Target 1→2→3', sub:'Red Round Button (MTT)' },
+          { color:'#facc15', tx:sx(111), ty:sy(110), side:'left',  bx:314, by:255, w:306, title:'George AI Pilot',   sub:'Thumb Hat (Push=Open)' },
+          { color:'#818cf8', tx:sx(183), ty:sy(244), side:'left',  bx:314, by:410, w:306, title:'Turn On TADS',      sub:'Left Base Button (F1)' },
+          { color:'#fb923c', tx:sx(116), ty:sy(35),  side:'right', bx:686, by:85,  w:306, title:'Weapons & Drop',    sub:'Up=G · R=HF · In=Drop' },
+          { color:'#22d3ee', tx:sx(105), ty:sy(57),  side:'right', bx:686, by:210, w:306, title:'Slew & Lock 1,2,3', sub:'Center Hat · In=Lock' },
+          { color:'#2dd4bf', tx:sx(323), ty:sy(97),  side:'right', bx:686, by:330, w:306, title:'FLIR / Day TV',     sub:'Upper Flip Trigger' },
+          { color:'#f87171', tx:sx(303), ty:sy(111), side:'right', bx:686, by:445, w:306, title:'Laser & Fire',      sub:'Half=Laser · Full=Fire' },
+        ];
+      }
+      if (mod === 'ah-64d-plt') {
+        return [
+          { color:'#fb7185', tx:sx(86),  ty:sy(66),  side:'left',  bx:314, by:95,  w:306, title:'Store Target',      sub:'Red Round Button' },
+          { color:'#facc15', tx:sx(111), ty:sy(110), side:'left',  bx:314, by:255, w:306, title:'George AI Gunner',  sub:'Thumb Hat (Push=Open)' },
+          { color:'#818cf8', tx:sx(183), ty:sy(244), side:'left',  bx:314, by:410, w:306, title:'Tail Wheel Lock',   sub:'Left Base Button (F1)' },
+          { color:'#fb923c', tx:sx(116), ty:sy(35),  side:'right', bx:686, by:85,  w:306, title:'Select Weapon',     sub:'Up=G · R=HF · L=Rkt' },
+          { color:'#22d3ee', tx:sx(105), ty:sy(57),  side:'right', bx:686, by:210, w:306, title:'Force Trim & Hold', sub:'Up=FTR · L=Att · R=Alt' },
+          { color:'#2dd4bf', tx:sx(323), ty:sy(97),  side:'right', bx:686, by:330, w:306, title:'Hover / Trans HUD', sub:'Upper Flip Trigger' },
+          { color:'#f87171', tx:sx(303), ty:sy(111), side:'right', bx:686, by:445, w:306, title:'Fire Weapon',       sub:'Main 2-Stage Trigger' },
+        ];
+      }
+      return [
+        { color:'#fb7185', tx:sx(86),  ty:sy(66),  side:'left',  bx:314, by:95,  w:306, title:'Release Weapons',   sub:'Red Round Button' },
+        { color:'#facc15', tx:sx(111), ty:sy(110), side:'left',  bx:314, by:255, w:306, title:'Pylons & Gun',      sub:'Left-Side Thumb Hat' },
+        { color:'#c084fc', tx:sx(186), ty:sy(286), side:'left',  bx:314, by:410, w:306, title:'Zoom / Collective', sub:'Base Switch & Lever' },
+        { color:'#fb923c', tx:sx(116), ty:sy(35),  side:'right', bx:686, by:85,  w:306, title:'Shkval Zoom',       sub:'Up=23x · Dn=7x' },
+        { color:'#22d3ee', tx:sx(105), ty:sy(57),  side:'right', bx:686, by:210, w:306, title:'Shkval Slew/Lock',  sub:'Center Hat · In=Lock' },
+        { color:'#2dd4bf', tx:sx(323), ty:sy(97),  side:'right', bx:686, by:330, w:306, title:'Hover / Uncage',    sub:'Upper Flip Trigger' },
+        { color:'#f87171', tx:sx(303), ty:sy(111), side:'right', bx:686, by:445, w:306, title:'Coll Brake & Gun',  sub:'Trigger · Side=Trim' },
+      ];
+    }
+
+    function renderStick() {
+      const pins = getGiantPins(ui.mod, ui.view);
+      const boxH = pins.length <= 5 ? 96 : 86;
+      const g = document.getElementById('stick-pins');
+      g.innerHTML = pins.map(it => {
+        const rx = it.side === 'left' ? (it.bx - it.w) : it.bx;
+        const ry = it.by - boxH / 2;
+        const elbow = it.side === 'left' ? (it.bx + 18) : (it.bx - 18);
+        const tx = rx + 16;
+        return `
+          <g>
+            <polyline points="${it.bx},${it.by} ${elbow},${it.by} ${it.tx},${it.ty}"
+                      fill="none" stroke="${it.color}" stroke-width="3.2" />
+            <circle cx="${it.tx}" cy="${it.ty}" r="6.5" fill="${it.color}" stroke="#ffffff" stroke-width="2" />
+            <rect x="${rx}" y="${ry}" width="${it.w}" height="${boxH}" rx="12"
+                  fill="var(--box-bg)" stroke="${it.color}" stroke-width="3" />
+            <rect x="${rx}" y="${ry}" width="9" height="${boxH}" rx="3" fill="${it.color}" />
+            <text x="${tx}" y="${ry + boxH * 0.42}" fill="var(--text)" font-size="26" font-weight="900">${it.title}</text>
+            <text x="${tx}" y="${ry + boxH * 0.78}" fill="var(--muted)" font-size="19" font-weight="700">${it.sub}</text>
+          </g>
+        `;
+      }).join('');
+    }
+
+    function renderLookup() {
+      const mod = allControls[ui.mod];
+      const grid = document.getElementById('lookup-grid');
+      if (!mod) return;
+      const q = (ui.query || '').trim().toLowerCase();
+      const matches = mod.items.filter(it =>
+        !q || (it.action + ' ' + it.control + ' ' + it.where + ' ' + it.group).toLowerCase().includes(q)
+      ).slice(0, 4);
+      if (!matches.length) {
+        grid.innerHTML = `<div class="l-card" style="grid-column:1/-1;text-align:center;"><div class="l-action">No match for "${ui.query}"</div></div>`;
+        return;
+      }
+      grid.classList.remove('one', 'two');
+      if (matches.length === 1) grid.classList.add('one');
+      else if (matches.length === 2) grid.classList.add('two');
+      grid.innerHTML = matches.map(it => `
+        <div class="l-card">
+          <div class="l-dev">${it.device}</div>
+          <div class="l-action">${it.action}</div>
+          <div class="l-where">${it.control}</div>
+        </div>
+      `).join('');
+    }
+
+    function applyUI(next) {
+      ui = next;
+      document.body.classList.toggle('light', ui.theme === 'light');
+      document.getElementById('b-seat').textContent = MOD_LABELS[ui.mod] || ui.mod;
+      const pageLabel = ui.view === 'lookup' && ui.query
+        ? `Search: "${ui.query}"`
+        : (PAGE_LABELS[ui.view] || ui.view);
+      document.getElementById('b-page').textContent = pageLabel;
+
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      if (ui.view === 'stick-combat' || ui.view === 'stick-base') {
+        document.getElementById('view-stick').classList.add('active');
+        renderStick();
+      } else {
+        const target = document.getElementById('view-' + ui.view);
+        if (target) target.classList.add('active');
+        if (ui.view === 'lookup') renderLookup();
+        if (ui.view === 'diagram' && allControls[ui.mod]) {
+          document.getElementById('full-png-img').src = allControls[ui.mod].diagram;
+        }
+      }
+    }
+
+    async function poll() {
+      try {
+        const s = await (await fetch('/api/state', { cache: 'no-store' })).json();
+        document.getElementById('live-dot').classList.toggle('live', !!s.connected);
+        if (s.connected) {
+          const hdg = String(s.hdg).padStart(3, '0');
+          document.getElementById('t-gs').textContent = s.gs_kts;
+          document.getElementById('t-agl').textContent = s.agl_ft;
+          document.getElementById('t-hdg').textContent = hdg;
+          document.getElementById('h-gs').textContent = s.gs_kts;
+          document.getElementById('h-agl').textContent = s.agl_ft;
+          document.getElementById('h-hdg').textContent = hdg;
+          document.getElementById('h-vvi').textContent = (s.vvi_fpm >= 0 ? '+' : '') + s.vvi_fpm;
+        } else {
+          document.getElementById('t-gs').textContent = '--';
+          document.getElementById('t-agl').textContent = '--';
+          document.getElementById('t-hdg').textContent = '---';
+        }
+        if (s.ui && s.ui.rev !== lastRev) {
+          lastRev = s.ui.rev;
+          applyUI(s.ui);
+        }
+      } catch (e) {}
+    }
+
+    async function init() {
+      allControls = await (await fetch('/api/controls', { cache: 'no-store' })).json();
+      await poll();
+      setInterval(poll, 450);
+    }
+    init();
+  </script>
+</body>
+</html>

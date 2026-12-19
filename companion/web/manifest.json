@@ -1,0 +1,15 @@
+{
+  "name": "DCS Cockpit Companion",
+  "short_name": "DCS Cockpit",
+  "start_url": "/ipad",
+  "display": "standalone",
+  "background_color": "#090e16",
+  "theme_color": "#090e16",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

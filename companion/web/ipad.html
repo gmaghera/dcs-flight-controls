@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DCS Cockpit" />
+  <meta name="theme-color" content="#090e16" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/icon.svg" />
+  <title>DCS Cockpit — iPad Companion</title>
+  <style>
+    :root {
+      --bg: #080d14;
+      --bg2: #0d1522;
+      --panel: #111b2b;
+      --panel2: #162338;
+      --border: #253854;
+      --border-hi: #3b5984;
+      --text: #eef4fc;
+      --muted: #8ea5c4;
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --green-bd: #22c55e;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.15);
+      --red: #fb7185;
+      --red-bg: rgba(251, 113, 133, 0.16);
+      --purple: #c084fc;
+      --art-filter: invert(1) brightness(1.06) contrast(1.08);
+    }
+    body.light {
+      --bg: #eef2f7;
+      --bg2: #ffffff;
+      --panel: #ffffff;
+      --panel2: #f1f5f9;
+      --border: #cbd5e1;
+      --border-hi: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #15803d;
+      --green-bg: rgba(21, 128, 61, 0.12);
+      --green-bd: #16a34a;
+      --amber: #b45309;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --cyan: #0369a1;
+      --cyan-bg: rgba(3, 105, 161, 0.11);
+      --red: #be123c;
+      --red-bg: rgba(190, 18, 60, 0.11);
+      --purple: #7e22ce;
+      --art-filter: none;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* TOP TELEMETRY & SEAT BAR */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--bg2);
+      border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .seat-group {
+      display: flex;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .seat-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.12s, color 0.12s;
+    }
+    .seat-btn.active {
+      background: #15803d;
+      color: #fff;
+    }
+
+    .telem-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    }
+    .link-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #475569;
+      flex-shrink: 0;
+    }
+    .link-dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .t-item { display: flex; align-items: baseline; gap: 5px; }
+    .t-lbl { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .t-val { font-size: 20px; font-weight: 900; color: var(--green); min-width: 34px; text-align: right; }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+    .pill.ready {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: var(--green);
+    }
+    .pill.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .icon-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .icon-btn.on {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-bg);
+    }
+
+    /* MAIN STAGE */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .tab-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px;
+    }
+    .tab-view.active { display: flex; flex-direction: column; }
+
+    /* BOTTOM NAVIGATION DOCK */
+    .nav-dock {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 8px 14px 10px 14px;
+      background: var(--bg2);
+      border-top: 1.5px solid var(--border);
+    }
+    .nav-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 6px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.12s;
+    }
+    .nav-btn.active {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.35);
+    }
+
+    /* ================= TAB 1: COCKPIT KEYPAD ================= */
+    .kp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+    @media (max-width: 820px) {
+      .kp-grid { grid-template-columns: 1fr; }
+    }
+    .kp-group {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .kp-title {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kp-btns {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+    .kp-btns.cols4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    @media (max-width: 600px) {
+      .kp-btns.cols4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .mfd-btn {
+      position: relative;
+      background: var(--panel2);
+      border: 2px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 14px 10px;
+      min-height: 70px;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      transition: transform 0.06s, background 0.12s, border-color 0.12s;
+    }
+    .mfd-btn::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 16%; right: 16%;
+      height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: var(--btn-accent, var(--cyan));
+    }
+    .mfd-btn:active { transform: scale(0.96); }
+    .mfd-btn.flash-ok {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+    .mfd-btn.flash-warn {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+    }
+    .mfd-label {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+    .mfd-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    }
+
+    /* ================= TAB 2: INTERACTIVE STICK MAP ================= */
+    .stick-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      .stick-layout { grid-template-columns: 1fr; grid-template-rows: minmax(320px, 1.15fr) 1fr; }
+    }
+    .stick-canvas-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .stick-canvas-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stick-art { filter: var(--art-filter); }
+    .hotspot { cursor: pointer; }
+    .hotspot:hover .hs-box { filter: brightness(1.15); }
+
+    .inspector-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    .insp-head {
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .insp-kicker {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+    }
+    .insp-title {
+      font-size: 21px;
+      font-weight: 900;
+      margin-top: 3px;
+    }
+    .insp-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .insp-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .insp-row {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .insp-dir {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+    .insp-act {
+      font-size: 15px;
+      font-weight: 800;
+      text-align: right;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .ctl-chip {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ctl-chip.active {
+      background: var(--cyan-bg);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* ================= TAB 3: INSTANT SEARCH ================= */
+    .search-bar-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--panel);
+      border: 2px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+    .clear-btn {
+      background: var(--panel2);
+      border: 1.5px solid var(--border-hi);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .f-chip {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .f-chip.active {
+      background: var(--cyan-bg);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    .search-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+      padding-bottom: 16px;
+    }
+    .sr-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sr-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sr-badge {
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .sr-badge.stick { background: var(--cyan-bg); color: var(--cyan); }
+    .sr-badge.mouse { background: rgba(192,132,252,0.16); color: var(--purple); }
+    .sr-act { font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .sr-ctl { font-size: 15px; font-weight: 800; color: var(--cyan); }
+    .sr-send {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-bd);
+      color: var(--green);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* ================= TAB 4: GUIDES & CHECKLISTS ================= */
+    .guides-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      .guides-layout { grid-template-columns: 1fr; }
+    }
+    .guide-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .g-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .g-title { font-size: 17px; font-weight: 900; color: var(--amber); }
+    .g-table { width: 100%; border-collapse: collapse; }
+    .g-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-bottom: 1.5px solid var(--border);
+      text-transform: uppercase;
+    }
+    .g-table td {
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .g-table td:first-child { color: var(--cyan); font-weight: 800; white-space: nowrap; }
+    .g-table tr:last-child td { border-bottom: none; }
+
+    .cl-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 0.12s, border-color 0.12s;
+    }
+    .cl-item.done {
+      opacity: 0.55;
+      border-color: var(--green-bd);
+    }
+    .cl-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-hi);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      margin-top: 1px;
+    }
+    .cl-item.done .cl-box {
+      background: #16a34a;
+      border-color: #4ade80;
+    }
+    .cl-step { font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .cl-item.done .cl-step { text-decoration: line-through; }
+    .cl-hint { font-size: 13px; color: var(--cyan); font-weight: 700; margin-top: 3px; }
+
+    /* ================= TAB 5: FULL DIAGRAM ================= */
+    .diag-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .diag-wrap {
+      flex: 1;
+      min-height: 0;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 8px;
+    }
+    .diag-wrap img {
+      display: block;
+      margin: auto;
+      transition: width 0.15s ease;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid var(--cyan);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 99;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.ok { border-color: var(--green); color: var(--green); }
+    .toast.warn { border-color: var(--amber); color: var(--amber); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="seat-group" role="group" aria-label="Aircraft Seat">
+        <button class="seat-btn active" data-mod="ah-64d-cpg" onclick="selectMod('ah-64d-cpg')">AH-64D CP/G</button>
+        <button class="seat-btn" data-mod="ah-64d-plt" onclick="selectMod('ah-64d-plt')">AH-64D Pilot</button>
+        <button class="seat-btn" data-mod="ka-50-iii" onclick="selectMod('ka-50-iii')">Ka-50 III</button>
+      </div>
+
+      <div class="telem-strip" aria-label="Live DCS Telemetry">
+        <span id="link-dot" class="link-dot" title="DCS Telemetry Link"></span>
+        <div class="t-item"><span class="t-lbl">G/S</span><span id="t-gs" class="t-val">--</span></div>
+        <div class="t-item"><span class="t-lbl">AGL</span><span id="t-agl" class="t-val">--</span></div>
+        <div class="t-item"><span class="t-lbl">HDG</span><span id="t-hdg" class="t-val">---</span></div>
+        <div class="t-item"><span class="t-lbl">VVI</span><span id="t-vvi" class="t-val">--</span></div>
+      </div>
+
+      <div class="status-right">
+        <span id="dcs-focus-pill" class="pill warn">CLICK DCS FOR KEYS</span>
+        <button id="wake-btn" class="icon-btn" onclick="toggleWakeLock()">Awake: Off</button>
+        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()">Light</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT STAGE -->
+    <main class="stage">
+      <!-- TAB 1: COCKPIT KEYPAD -->
+      <section id="tab-keypad" class="tab-view active">
+        <div id="kp-container" class="kp-grid"></div>
+      </section>
+
+      <!-- TAB 2: INTERACTIVE STICK MAP -->
+      <section id="tab-stick" class="tab-view">
+        <div class="stick-layout">
+          <div class="stick-canvas-card">
+            <svg id="stick-svg" viewBox="0 0 820 520" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="inspector-card">
+            <div class="insp-head">
+              <div class="insp-kicker">TAP ANY STICK CONTROL</div>
+              <div id="insp-title" class="insp-title">Select a button or hat</div>
+              <div id="insp-sub" class="insp-sub">Tap any colored label or glowing dot on the stick diagram.</div>
+            </div>
+            <div id="insp-rows" class="insp-rows"></div>
+            <div id="insp-chips" class="chip-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: INSTANT SEARCH -->
+      <section id="tab-search" class="tab-view">
+        <div class="search-bar-wrap">
+          <input id="search-input" class="search-input" type="search" placeholder="Search any stick or keyboard command (polarity, laser, george, zoom, trim...)" oninput="renderSearch()" />
+          <button class="clear-btn" onclick="clearSearch()">Clear</button>
+        </div>
+        <div id="search-chips" class="filter-chips"></div>
+        <div id="search-results" class="search-results"></div>
+      </section>
+
+      <!-- TAB 4: GEORGE AI & CHECKLISTS -->
+      <section id="tab-guides" class="tab-view">
+        <div class="guides-layout">
+          <div class="guide-card">
+            <div class="g-head">
+              <div id="ref-title" class="g-title">George AI Pilot — Left-Side Thumb Hat</div>
+            </div>
+            <div id="ref-body"></div>
+          </div>
+          <div class="guide-card">
+            <div class="g-head">
+              <div class="g-title">Interactive Mission Checklist</div>
+              <button class="icon-btn" onclick="resetCurrentChecklist()">Reset</button>
+            </div>
+            <div id="cl-tabs" class="cl-tabs"></div>
+            <div id="cl-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: FULL DIAGRAM -->
+      <section id="tab-diagram" class="tab-view">
+        <div class="diag-bar">
+          <div id="diag-title" style="font-size:16px;font-weight:900;color:var(--amber);">Full VKB Diagram</div>
+          <div style="display:flex;gap:8px;">
+            <button class="icon-btn" onclick="zoomDiag(-25)">Zoom −</button>
+            <button class="icon-btn" onclick="zoomDiag(0)">Fit</button>
+            <button class="icon-btn" onclick="zoomDiag(25)">Zoom +</button>
+          </div>
+        </div>
+        <div class="diag-wrap">
+          <img id="diag-img" src="/diagrams/ah-64d_cpg_diagram.png" alt="Full Stick Diagram" style="width:100%;" />
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM DOCK -->
+    <nav class="nav-dock" aria-label="Companion Views">
+      <button class="nav-btn active" data-tab="keypad" onclick="switchTab('keypad')">Keypad</button>
+      <button class="nav-btn" data-tab="stick" onclick="switchTab('stick')">Stick Map</button>
+      <button class="nav-btn" data-tab="search" onclick="switchTab('search')">Search</button>
+      <button class="nav-btn" data-tab="guides" onclick="switchTab('guides')">Guides</button>
+      <button class="nav-btn" data-tab="diagram" onclick="switchTab('diagram')">Diagram</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let allControls = {};
+    let curMod = localStorage.getItem('dcs_ipad_mod') || 'ah-64d-cpg';
+    let curTab = localStorage.getItem('dcs_ipad_tab') || 'keypad';
+    let curChecklist = 'hellfire';
+    let searchFilter = 'All';
+    let selectedControlId = null;
+    let diagZoom = 100;
+    let wakeLock = null;
+    let lastAutoSeatKey = '';
+
+    // Allowlisted combos (mirrors companion/win_keys.py)
+    const SENDABLE_COMBOS = new Set([
+      'E','M','N','Z','F','T','P','Q','X','G','H','R','O',
+      'RShift+S','RShift+T','RShift+H','RShift+F','RShift+L','LShift+I',
+      'I','1','2','RShift+K','[',']','\\','F1','F2','F10','LShift+F10',
+      'LShift+LWin+Pause','RShift+O','LAlt+T','Backspace'
+    ]);
+
+    // Seat-specific Touch Cockpit Keypad definitions (exact deployed DCS bindings)
+    const KEYPADS = {
+      'ah-64d-cpg': [
+        {
+          title: 'TEDAC Zoom (FOV)',
+          cols4: true,
+          buttons: [
+            { label: 'WIDE', sub: 'E', combo: 'E', color: '#38bdf8' },
+            { label: 'MED', sub: 'M', combo: 'M', color: '#38bdf8' },
+            { label: 'NARROW', sub: 'N', combo: 'N', color: '#38bdf8' },
+            { label: 'ZOOM', sub: 'Z', combo: 'Z', color: '#38bdf8' },
+          ]
+        },
+        {
+          title: 'TADS Sensor & FLIR',
+          buttons: [
+            { label: 'FLIR Thermal', sub: 'F', combo: 'F', color: '#2dd4bf' },
+            { label: 'Day TV', sub: 'T', combo: 'T', color: '#2dd4bf' },
+            { label: 'FLIR Polarity', sub: 'P · WHOT/BHOT', combo: 'P', color: '#fbbf24' },
+            { label: 'Sight Slave', sub: 'RShift+S', combo: 'RShift+S', color: '#fbbf24' },
+          ]
+        },
+        {
+          title: 'Sight & Engagement',
+          buttons: [
+            { label: 'Sight: TADS', sub: 'RShift+T', combo: 'RShift+T', color: '#fb923c' },
+            { label: 'Sight: HMD', sub: 'RShift+H', combo: 'RShift+H', color: '#fb923c' },
+            { label: 'Next Target', sub: 'X · MTT Promote', combo: 'X', color: '#f472b6' },
+            { label: 'Fire Laser', sub: 'Q · LRFD 2nd', combo: 'Q', color: '#fb7185' },
+          ]
+        },
+        {
+          title: 'Cockpit & Kneeboard',
+          cols4: true,
+          buttons: [
+            { label: 'IHADSS', sub: 'I', combo: 'I', color: '#4ade80' },
+            { label: 'Kneeboard', sub: 'RShift+K', combo: 'RShift+K', color: '#a78bfa' },
+            { label: 'KB Prev', sub: '[', combo: '[', color: '#a78bfa' },
+            { label: 'KB Next', sub: ']', combo: ']', color: '#a78bfa' },
+            { label: 'Pilot Seat', sub: '1', combo: '1', color: '#94a3b8' },
+            { label: 'CP/G Seat', sub: '2', combo: '2', color: '#4ade80' },
+            { label: 'Labels', sub: 'LShift+F10', combo: 'LShift+F10', color: '#94a3b8' },
+            { label: 'Active Pause', sub: 'LSh+LWin+P', combo: 'LShift+LWin+Pause', color: '#fb7185' },
+          ]
+        }
+      ],
+      'ah-64d-plt': [
+        {
+          title: 'Cockpit & Seat',
+          buttons: [
+            { label: 'IHADSS Monocle', sub: 'I', combo: 'I', color: '#4ade80' },
+            { label: 'Radio Menu', sub: '\\', combo: '\\', color: '#38bdf8' },
+            { label: 'Pilot Seat', sub: '1', combo: '1', color: '#4ade80' },
+            { label: 'CP/G Seat', sub: '2', combo: '2', color: '#fbbf24' },
+          ]
+        },
+        {
+          title: 'Views & Map',
+          buttons: [
+            { label: 'Cockpit View', sub: 'F1', combo: 'F1', color: '#38bdf8' },
+            { label: 'External View', sub: 'F2', combo: 'F2', color: '#38bdf8' },
+            { label: 'F10 Map', sub: 'F10', combo: 'F10', color: '#2dd4bf' },
+            { label: 'Unit Labels', sub: 'LShift+F10', combo: 'LShift+F10', color: '#fbbf24' },
+          ]
+        },
+        {
+          title: 'Kneeboard & Sim',
+          cols4: true,
+          buttons: [
+            { label: 'Kneeboard', sub: 'RShift+K', combo: 'RShift+K', color: '#a78bfa' },
+            { label: 'KB Prev', sub: '[', combo: '[', color: '#a78bfa' },
+            { label: 'KB Next', sub: ']', combo: ']', color: '#a78bfa' },
+            { label: 'Active Pause', sub: 'LSh+LWin+P', combo: 'LShift+LWin+Pause', color: '#fb7185' },
+          ]
+        }
+      ],
+      'ka-50-iii': [
+        {
+          title: 'Autopilot & Targeting',
+          buttons: [
+            { label: 'Hover Mode', sub: 'LAlt+T', combo: 'LAlt+T', color: '#4ade80' },
+            { label: 'Route Mode', sub: 'R', combo: 'R', color: '#38bdf8' },
+            { label: 'Auto-Turn', sub: 'Q', combo: 'Q', color: '#fbbf24' },
+            { label: 'Target Reset', sub: 'Backspace', combo: 'Backspace', color: '#fb7185' },
+          ]
+        },
+        {
+          title: 'Sensors & Views',
+          buttons: [
+            { label: 'HMS Sight', sub: 'H', combo: 'H', color: '#2dd4bf' },
+            { label: 'Laser Standby', sub: 'RShift+O', combo: 'RShift+O', color: '#fb923c' },
+            { label: 'F10 Map', sub: 'F10', combo: 'F10', color: '#38bdf8' },
+            { label: 'Unit Labels', sub: 'LShift+F10', combo: 'LShift+F10', color: '#94a3b8' },
+          ]
+        },
+        {
+          title: 'Kneeboard & Sim',
+          cols4: true,
+          buttons: [
+            { label: 'Kneeboard', sub: 'RShift+K', combo: 'RShift+K', color: '#a78bfa' },
+            { label: 'KB Prev', sub: '[', combo: '[', color: '#a78bfa' },
+            { label: 'KB Next', sub: ']', combo: ']', color: '#a78bfa' },
+            { label: 'Active Pause', sub: 'LSh+LWin+P', combo: 'LShift+LWin+Pause', color: '#fb7185' },
+          ]
+        }
+      ]
+    };
+
+    // Exact verified VKB Gladiator EVO R button coordinates (reference 360x349 mapped into x=212, y=68, w=396, h=384)
+    const sx = x => +(212 + (x / 360) * 396).toFixed(1);
+    const sy = y => +(68 + (y / 349) * 384).toFixed(1);
+
+    // Interactive VKB Gladiator EVO R hotspots (coordinates in 820x520 SVG space)
+    const STICK_CONTROLS = {
+      'ah-64d-cpg': [
+        { id: 'pov', title: 'View / Analog TADS', short: 'Top-Left Ministick', side: 'left', y: 40, xdot: sx(87), ydot: sy(35), color: '#38bdf8',
+          rows: [['LED Off (8-Way)', 'Look Around Cockpit'], ['Click IN (Red LED)', 'Proportional TADS Slew (Smooth Axis)']] },
+        { id: 'red', title: 'Next Target (1→2→3)', short: 'Red Round Button', side: 'left', y: 120, xdot: sx(86), ydot: sy(66), color: '#f472b6',
+          rows: [['Press', 'Next Target (MTT Promote / X) — Cycles Primary track']] },
+        { id: 'thumb', title: 'George AI Pilot', short: 'Left-Side Thumb Hat', side: 'left', y: 210, xdot: sx(111), ydot: sy(110), color: '#fbbf24',
+          rows: [
+            ['Push IN', 'Show / Hide George AI Compass'],
+            ['Tap Left', 'Cycle Mode: FLT → H-B → CMBT'],
+            ['Up / Down', 'Speed (FLT) or Altitude (H-B)'],
+            ['Hold Up/Dn', 'Altitude (FLT) or Creep (H-B)'],
+            ['Hold L/R', 'Heading (FLT) or Slide (H-B)'],
+            ['Tap Right', 'Direct to WP (FLT) or Turn Nose (H-B)']
+          ] },
+        { id: 'f1', title: 'Turn On TADS', short: 'Left Base Button (F1)', side: 'left', y: 312, xdot: sx(183), ydot: sy(244), color: '#818cf8',
+          rows: [['Press', 'Sight Select: TADS (TEDAC Display)']] },
+        { id: 'zoom', title: 'Cockpit Zoom', short: 'Left Base Switch', side: 'left', y: 402, xdot: sx(186), ydot: sy(286), color: '#c084fc',
+          rows: [['Flip Up', 'Zoom In (Slow)'], ['Flip Down', 'Zoom Out (Slow)']] },
+
+        { id: 'topright', title: 'Weapons & Drop Track', short: 'Top-Right Hat', side: 'right', y: 40, xdot: sx(116), ydot: sy(35), color: '#fb923c',
+          rows: [
+            ['Up', 'WAS: 30mm Gun'],
+            ['Right', 'WAS: Hellfire Missiles'],
+            ['Down', 'WAS: Air-to-Air'],
+            ['Left', 'WAS: Rockets'],
+            ['Push IN', 'Snap Back / Drop Track (OFS)']
+          ] },
+        { id: 'center', title: 'Slew & Lock Target', short: 'Center Hat', side: 'right', y: 130, xdot: sx(105), ydot: sy(57), color: '#38bdf8',
+          rows: [
+            ['Up / Dn / L / R', 'Slew TADS Crosshair (MAN TRK)'],
+            ['Push IN', 'Lock Target 1, 2, 3 (AutoTrack / IAT)']
+          ] },
+        { id: 'flip', title: 'FLIR / Day TV', short: 'Upper Flip Trigger', side: 'right', y: 220, xdot: sx(323), ydot: sy(97), color: '#2dd4bf',
+          rows: [['Push Up/Fwd', 'TADS Sensor: FLIR Thermal'], ['Pull Back/Dn', 'TADS Sensor: Day TV']] },
+        { id: 'trigger', title: 'Laser & Fire', short: 'Main 2-Stage Trigger', side: 'right', y: 312, xdot: sx(303), ydot: sy(111), color: '#fb7185',
+          rows: [['Half Pull (1st)', 'Fire Laser (LRFD)'], ['Full Squeeze (2nd)', 'Fire Weapon (Gun / Hellfire)']] },
+        { id: 'pinky', title: 'Re-Center & Helmet', short: 'Pinky & Base F2', side: 'right', y: 402, xdot: sx(278), ydot: sy(174), color: '#4ade80',
+          rows: [
+            ['Pinky Button', 'Center Cockpit View'],
+            ['Mid Base (F2)', 'IHADSS Helmet Monocle (or I key)'],
+            ['Right Base Dial', 'TDU Contrast + / −']
+          ] },
+      ],
+      'ah-64d-plt': [
+        { id: 'pov', title: 'Look Around', short: 'Top-Left Ministick', side: 'left', y: 50, xdot: sx(87), ydot: sy(35), color: '#38bdf8',
+          rows: [['8-Way Pan', 'Look Around Cockpit']] },
+        { id: 'red', title: 'Store Target', short: 'Red Round Button', side: 'left', y: 145, xdot: sx(86), ydot: sy(66), color: '#f472b6',
+          rows: [['Press', 'TADS Store Target']] },
+        { id: 'thumb', title: 'George AI CP/G', short: 'Left-Side Thumb Hat', side: 'left', y: 245, xdot: sx(111), ydot: sy(110), color: '#fbbf24',
+          rows: [['Push IN', 'Toggle George AI Interface'], ['Right Base (F3)', 'George AI Consent to Fire']] },
+        { id: 'f1', title: 'Tail Wheel & Zoom', short: 'Left Base F1 & Switch', side: 'left', y: 365, xdot: sx(183), ydot: sy(244), color: '#818cf8',
+          rows: [['Left Base (F1)', 'Tail Wheel Lock'], ['Left Switch', 'Cockpit Zoom In / Out']] },
+
+        { id: 'topright', title: 'Weapons (WAS)', short: 'Top-Right Hat', side: 'right', y: 50, xdot: sx(116), ydot: sy(35), color: '#fb923c',
+          rows: [['Up', 'Gun (30mm)'], ['Right', 'Hellfire'], ['Down', 'Air-to-Air'], ['Left', 'Rockets'], ['Push IN', 'SSS: FLT Page (Left MPD)']] },
+        { id: 'center', title: 'Force Trim & Hold', short: 'Center Hat', side: 'right', y: 150, xdot: sx(105), ydot: sy(57), color: '#4ade80',
+          rows: [['Up', 'Force Trim (FTR)'], ['Right', 'Altitude Hold (AL)'], ['Left', 'Attitude Hold (AT)'], ['Down', 'Hold Disengage'], ['Push IN', 'Trim Reset']] },
+        { id: 'flip', title: 'HUD Symbology', short: 'Upper Flip Trigger', side: 'right', y: 255, xdot: sx(323), ydot: sy(97), color: '#2dd4bf',
+          rows: [['Push Up/Fwd', 'SSS Up: Transition / Cruise'], ['Pull Back/Dn', 'SSS Down: Hover / Bob-Up']] },
+        { id: 'trigger', title: 'Trigger & Flares', short: 'Trigger / Index / Pinky', side: 'right', y: 365, xdot: sx(303), ydot: sy(111), color: '#fb7185',
+          rows: [['Half Pull (1st)', 'Normal Fire (1st Detent)'], ['Full Squeeze (2nd)', 'Override Fire (2nd Detent)'], ['Side Index Button', 'Dispense Flares'], ['Pinky Button', 'Center View'], ['Mid Base (F2)', 'IHADSS Monocle']] },
+      ],
+      'ka-50-iii': [
+        { id: 'pov', title: 'Look Around', short: 'Top-Left Ministick', side: 'left', y: 50, xdot: sx(87), ydot: sy(35), color: '#38bdf8',
+          rows: [['8-Way Pan', 'Look Around Cockpit']] },
+        { id: 'red', title: 'Release Weapons', short: 'Red Round Button', side: 'left', y: 145, xdot: sx(86), ydot: sy(66), color: '#fb7185',
+          rows: [['Press', 'Release Missiles / Rockets (Vikhr)']] },
+        { id: 'thumb', title: 'Pylons, Gun & Flares', short: 'Left-Side Thumb Hat', side: 'left', y: 245, xdot: sx(111), ydot: sy(110), color: '#fbbf24',
+          rows: [['Up', 'Pylons: All'], ['Right', 'Pylons: Outward'], ['Left', 'Pylons: Inward'], ['Down', 'Dispense Flares'], ['Push IN', 'Gun Select']] },
+        { id: 'f1', title: 'Trim Reset & Base', short: 'Base Buttons F1-F3', side: 'left', y: 365, xdot: sx(183), ydot: sy(244), color: '#818cf8',
+          rows: [['Left Base (F1)', 'Trimmer Reset'], ['Mid Base (F2)', 'HMS Helmet Sight On/Off'], ['Right Base (F3)', 'Landing Gear Lever']] },
+
+        { id: 'topright', title: 'Shkval Zoom & Reset', short: 'Top-Right Hat', side: 'right', y: 50, xdot: sx(116), ydot: sy(35), color: '#fb923c',
+          rows: [['Up', 'Shkval 23x Zoom'], ['Down', 'Shkval 7x Wide'], ['Right', 'Auto-Turn to Target'], ['Left', 'Target Reset'], ['Push IN', 'Uncage Shkval']] },
+        { id: 'center', title: 'Slew Shkval & Lock', short: 'Center Hat', side: 'right', y: 150, xdot: sx(105), ydot: sy(57), color: '#38bdf8',
+          rows: [['Up / Dn / L / R', 'Slew Shkval Camera'], ['Push IN', 'Lock Target']] },
+        { id: 'flip', title: 'Hover & Route Mode', short: 'Upper Flip Trigger', side: 'right', y: 255, xdot: sx(323), ydot: sy(97), color: '#2dd4bf',
+          rows: [['Push Up/Fwd', 'Hover On / Off'], ['Pull Back/Dn', 'Route Mode']] },
+        { id: 'trigger', title: 'Brake, Gun & Trim', short: 'Trigger & Side Grip', side: 'right', y: 365, xdot: sx(303), ydot: sy(111), color: '#4ade80',
+          rows: [['Half Pull (1st)', 'Collective Brake'], ['Full Squeeze (2nd)', '30mm Gun Fire'], ['Side Index Button', 'Trimmer'], ['Pinky Button', 'Center View']] },
+      ]
+    };
+
+    // Mission Checklists (tappable check-off cards)
+    const CHECKLISTS = {
+      rolling_landing: {
+        name: 'Rolling Takeoff & Landing',
+        steps: [
+          { step: 'Lock Tail Wheel Before Rolling', hint: 'Left Base Button (F1) — keeps runway tracking straight' },
+          { step: 'Select Transition / Cruise HUD Symbology', hint: 'Upper Flip Trigger → Push Up/Fwd (Transition, press again for Cruise/FPV)' },
+          { step: 'Center Cockpit View Straight Ahead', hint: 'Bottom Pinky Button — aligns Flight Path Vector accurately' },
+          { step: 'Fly Approach (~30–40 kts) Using FPV', hint: 'Place winged circle (FPV) on touchdown spot · cushion with collective' },
+          { step: 'Hold Force Trim During Flare, Then Release', hint: 'Hold Center Hat UP for crisp direct feel; release once steady' },
+          { step: 'Lower Collective Smoothly & Brake', hint: 'Settle tail wheel onto runway before tapping Wheel Brakes (W)' },
+        ]
+      },
+      hellfire: {
+        name: 'TADS & Hellfires',
+        steps: [
+          { step: 'Turn on TADS Display', hint: 'Left Base Button (F1) — or tap Sight: TADS on Keypad' },
+          { step: 'Select FLIR or Day TV & Zoom', hint: 'Upper Flip Trigger · Keypad WIDE / MED / NARROW / ZOOM' },
+          { step: 'WAS Hellfire Missiles', hint: 'Top-Right Hat → RIGHT' },
+          { step: 'Slew Crosshair & Lock Targets (1, 2, 3)', hint: 'Center Hat to slew · Push IN to Lock (IAT) · Top-Right Push = Drop (OFS)' },
+          { step: 'Fire Laser to Range Target', hint: 'Half-Pull Main Trigger (or Keypad Fire Laser)' },
+          { step: 'Wait for Solid Box, Then Fire!', hint: 'Full Squeeze Trigger · Red Round Button (or X) for Next Target' },
+        ]
+      },
+      gun_night: {
+        name: '30mm Gun & Night FLIR',
+        steps: [
+          { step: 'Toggle IHADSS Helmet Monocle On', hint: 'Mid Base Button (F2) or Keypad IHADSS (I)' },
+          { step: 'Switch Sight to HMD (Helmet) or TADS', hint: 'Keypad Sight: HMD (RShift+H) or Sight: TADS (RShift+T)' },
+          { step: 'Enable Sight Slave (Gun Follows View)', hint: 'Keypad Sight Slave (RShift+S)' },
+          { step: 'Switch FLIR Polarity if Targets Blend In', hint: 'Keypad FLIR Polarity (P) — cycles WHOT / BHOT' },
+          { step: 'WAS 30mm Gun & Engage', hint: 'Top-Right Hat → UP · Full Trigger Squeeze to Fire' },
+        ]
+      },
+      george_flow: {
+        name: 'George AI Hover & Land',
+        steps: [
+          { step: 'Open George AI Compass', hint: 'Left-Side Thumb Hat — Push STRAIGHT IN' },
+          { step: 'Slow Below 10 kts & Cycle to H-B Mode', hint: 'Tap Thumb Hat DOWN to slow · Tap LEFT until H-B' },
+          { step: 'Turn Nose Toward Targets', hint: 'Look at target → Tap Thumb Hat RIGHT' },
+          { step: 'Bob Up / Down for Cover', hint: 'Tap Thumb Hat UP / DOWN (±10 ft increments)' },
+          { step: 'Land Safely', hint: 'In H-B Mode, Tap DOWN until Altitude = 0 ft' },
+        ]
+      },
+      ka50: {
+        name: 'Ka-50 III Attack Flow',
+        steps: [
+          { step: 'Engage Hover or Trim Attitude', hint: 'Upper Flip Trigger UP (Hover) or Side Index Button (Trim)' },
+          { step: 'Uncage & Slew Shkval Camera', hint: 'Top-Right Hat Push IN · Center Hat to slew' },
+          { step: 'Zoom 23x & Lock Target', hint: 'Top-Right Hat UP (23x) · Center Hat Push IN (Lock)' },
+          { step: 'Turn On Laser Standby & Auto-Turn', hint: 'Keypad Laser Standby (RShift+O) · Top-Right RIGHT (Auto-Turn)' },
+          { step: 'Select Pylons & Launch Vikhr / Gun', hint: 'Thumb Hat R (Outward) · Red Button (Release) or Full Trigger (Gun)' },
+        ]
+      }
+    };
+
+    function showToast(msg, kind) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + (kind || '');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.classList.remove('show'); }, 2200);
+    }
+
+    async function sendKey(combo, btnEl) {
+      try {
+        const resp = await fetch('/api/key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ combo })
+        });
+        const data = await resp.json();
+        if (data.ok) {
+          if (btnEl) {
+            btnEl.classList.add('flash-ok');
+            setTimeout(() => btnEl.classList.remove('flash-ok'), 260);
+          }
+          showToast('Sent to DCS: ' + combo, 'ok');
+        } else if (data.reason === 'dcs_not_focused') {
+          if (btnEl) {
+            btnEl.classList.add('flash-warn');
+            setTimeout(() => btnEl.classList.remove('flash-warn'), 350);
+          }
+          showToast('Click into DCS first (active: ' + (data.focused || 'Desktop') + ')', 'warn');
+        } else {
+          showToast('Blocked: ' + (data.reason || 'error'), 'warn');
+        }
+      } catch (e) {
+        showToast('Server unreachable — check PC Wi-Fi', 'warn');
+      }
+    }
+
+    function renderKeypad() {
+      const groups = KEYPADS[curMod] || KEYPADS['ah-64d-cpg'];
+      const wrap = document.getElementById('kp-container');
+      wrap.innerHTML = groups.map(g => `
+        <div class="kp-group">
+          <div class="kp-title"><span>${g.title}</span></div>
+          <div class="kp-btns ${g.cols4 ? 'cols4' : ''}">
+            ${g.buttons.map(b => `
+              <button class="mfd-btn" style="--btn-accent:${b.color};" onclick="sendKey('${b.combo.replace(/\\/g,'\\\\')}', this)">
+                <span class="mfd-label">${b.label}</span>
+                <span class="mfd-sub">${b.sub}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStick() {
+      const list = STICK_CONTROLS[curMod] || STICK_CONTROLS['ah-64d-cpg'];
+      if (!selectedControlId || !list.some(c => c.id === selectedControlId)) {
+        selectedControlId = list[0].id;
+      }
+
+      const svg = document.getElementById('stick-svg');
+      const isLight = document.body.classList.contains('light');
+      const boxFill = isLight ? '#ffffff' : '#0f1826';
+      const activeFill = isLight ? '#e0f2fe' : '#182b44';
+      const titleFill = isLight ? '#0f172a' : '#f8fafc';
+      const subFill = isLight ? '#475569' : '#94a3b8';
+
+      let s = `
+        <text x="348" y="34" fill="${subFill}" font-size="13" font-weight="900" text-anchor="middle" letter-spacing="1.5">FRONT FACE</text>
+        <text x="478" y="34" fill="${subFill}" font-size="13" font-weight="900" text-anchor="middle" letter-spacing="1.5">TRIGGERS</text>
+        <line x1="418" y1="44" x2="418" y2="472" stroke="${isLight ? '#cbd5e1' : '#24344c'}" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <image class="stick-art" href="/assets/stick_clean.png" x="212" y="68" width="396" height="384" preserveAspectRatio="xMidYMid meet"/>
+      `;
+
+      const bw = 204, bh = 68;
+      for (const c of list) {
+        const active = c.id === selectedControlId;
+        const bx = c.side === 'left' ? 12 : (820 - 12 - bw);
+        const by = c.y;
+        const anchorX = c.side === 'left' ? (bx + bw) : bx;
+        const anchorY = by + bh / 2;
+        const elbowX = c.side === 'left' ? (bx + bw + 14) : (bx - 14);
+        const sw = active ? 3.5 : 2;
+
+        s += `
+          <g class="hotspot" onclick="inspectControl('${c.id}')">
+            <polyline points="${anchorX},${anchorY} ${elbowX},${anchorY} ${c.xdot},${c.ydot}"
+              fill="none" stroke="${c.color}" stroke-width="${active ? 3.5 : 2.2}" stroke-opacity="${active ? 1 : 0.78}" stroke-linecap="round"/>
+            ${active ? `<circle cx="${c.xdot}" cy="${c.ydot}" r="12" fill="none" stroke="${c.color}" stroke-width="2.5" opacity="0.65"/>` : ''}
+            <circle cx="${c.xdot}" cy="${c.ydot}" r="${active ? 7 : 5.5}" fill="${c.color}" stroke="#ffffff" stroke-width="2"/>
+            <rect class="hs-box" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"
+              fill="${active ? activeFill : boxFill}" stroke="${c.color}" stroke-width="${sw}"/>
+            <rect x="${bx}" y="${by}" width="7" height="${bh}" rx="3" fill="${c.color}"/>
+            <text x="${bx + 15}" y="${by + 29}" fill="${titleFill}" font-size="16" font-weight="900">${c.title}</text>
+            <text x="${bx + 15}" y="${by + 52}" fill="${subFill}" font-size="13" font-weight="700">${c.short}</text>
+          </g>
+        `;
+      }
+      svg.innerHTML = s;
+      renderInspector(list);
+    }
+
+    function inspectControl(id) {
+      selectedControlId = id;
+      renderStick();
+    }
+
+    function renderInspector(list) {
+      const c = list.find(x => x.id === selectedControlId) || list[0];
+      document.getElementById('insp-title').textContent = c.title;
+      document.getElementById('insp-sub').textContent = c.short;
+      document.getElementById('insp-rows').innerHTML = c.rows.map(([dir, act]) => `
+        <div class="insp-row">
+          <span class="insp-dir">${dir}</span>
+          <span class="insp-act">${act}</span>
+        </div>
+      `).join('');
+      document.getElementById('insp-chips').innerHTML = list.map(item => `
+        <button class="ctl-chip ${item.id === c.id ? 'active' : ''}" onclick="inspectControl('${item.id}')">${item.short}</button>
+      `).join('');
+    }
+
+    function renderSearchChips() {
+      const chips = ['All', 'Stick', 'Keyboard', 'TADS', 'FLIR', 'George', 'Zoom', 'Trim'];
+      document.getElementById('search-chips').innerHTML = chips.map(ch => `
+        <button class="f-chip ${searchFilter === ch ? 'active' : ''}" onclick="setSearchFilter('${ch}')">${ch}</button>
+      `).join('');
+    }
+
+    function setSearchFilter(ch) {
+      searchFilter = ch;
+      if (!['All', 'Stick', 'Keyboard'].includes(ch)) {
+        document.getElementById('search-input').value = ch.toLowerCase();
+      } else if (document.getElementById('search-input').value.toLowerCase() === 'tads' ||
+                 document.getElementById('search-input').value.toLowerCase() === 'flir' ||
+                 document.getElementById('search-input').value.toLowerCase() === 'george' ||
+                 document.getElementById('search-input').value.toLowerCase() === 'zoom' ||
+                 document.getElementById('search-input').value.toLowerCase() === 'trim') {
+        document.getElementById('search-input').value = '';
+      }
+      renderSearchChips();
+      renderSearch();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      searchFilter = 'All';
+      renderSearchChips();
+      renderSearch();
+    }
+
+    function normalizeCombo(ctrl) {
+      return (ctrl || '').replace(/\s*\+\s*/g, '+').trim();
+    }
+
+    function renderSearch() {
+      const mod = allControls[curMod];
+      const box = document.getElementById('search-results');
+      if (!mod) { box.innerHTML = ''; return; }
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      let items = mod.items || [];
+      if (searchFilter === 'Stick') items = items.filter(it => it.device === 'Stick');
+      if (searchFilter === 'Keyboard') items = items.filter(it => it.device === 'Keyboard');
+      if (q) {
+        items = items.filter(it =>
+          (it.action + ' ' + it.control + ' ' + it.where + ' ' + it.device).toLowerCase().includes(q)
+        );
+      }
+      if (!items.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:16px;font-weight:700;padding:14px;">No matching controls found.</div>';
+        return;
+      }
+      box.innerHTML = items.map(it => {
+        const badgeCls = it.device === 'Stick' ? 'stick' : (it.device === 'Mouse' ? 'mouse' : '');
+        const norm = normalizeCombo(it.control);
+        const canSend = it.device === 'Keyboard' && SENDABLE_COMBOS.has(norm);
+        return `
+          <div class="sr-card">
+            <div class="sr-top">
+              <span class="sr-badge ${badgeCls}">${it.device}</span>
+              ${canSend ? `<button class="sr-send" onclick="sendKey('${norm.replace(/\\/g,'\\\\')}')">SEND ${norm}</button>` : ''}
+            </div>
+            <div class="sr-act">${it.action}</div>
+            <div class="sr-ctl">${it.control}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderGuides() {
+      const refTitle = document.getElementById('ref-title');
+      const refBody = document.getElementById('ref-body');
+
+      if (curMod === 'ka-50-iii') {
+        refTitle.textContent = 'Ka-50 III — Quick Flight & Shkval Reference';
+        refBody.innerHTML = `
+          <table class="g-table">
+            <thead><tr><th>Control</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Half Trigger</td><td>Collective Brake (adjust altitude smoothly)</td></tr>
+              <tr><td>Side Index Btn</td><td>Trimmer (press & release at desired attitude)</td></tr>
+              <tr><td>Upper Flip Up/Fwd</td><td>Hover On/Off · Route Mode</td></tr>
+              <tr><td>Top-Right Hat</td><td>Up 23x · Dn 7x · R Auto-Turn · L Reset · In Uncage</td></tr>
+              <tr><td>Center Hat</td><td>Slew Shkval · Push IN = Lock Target</td></tr>
+              <tr><td>Red Round Btn</td><td>Release Missiles / Rockets (Vikhr)</td></tr>
+            </tbody>
+          </table>`;
+      } else if (curMod === 'ah-64d-plt') {
+        refTitle.textContent = 'Pilot Seat — Flight Cues & George Gunner';
+        refBody.innerHTML = `
+          <table class="g-table">
+            <thead><tr><th>Control</th><th>Pilot Action</th></tr></thead>
+            <tbody>
+              <tr><td>Upper Flip Fwd</td><td>Transition HUD (Rolling Landings &amp; Approach)</td></tr>
+              <tr><td>Upper Flip Up</td><td>Hover HUD (Vertical Takeoff / Pickup)</td></tr>
+              <tr><td>Top-Right Push IN</td><td>Cruise HUD (Decluttered Flight &gt;50 kts)</td></tr>
+              <tr><td>Center Hat Up</td><td>Force Trim (Tap to set · Hold in flare/turns)</td></tr>
+              <tr><td>Center Hat Push IN</td><td>Trim Reset (Clear cyclic trim on ground)</td></tr>
+              <tr><td>Left Base (F1)</td><td>Tail Wheel Lock / Unlock</td></tr>
+              <tr><td>Thumb Hat IN / F3</td><td>Toggle George AI Gunner · Right Base (F3) Consent</td></tr>
+            </tbody>
+          </table>`;
+      } else {
+        refTitle.textContent = 'George AI Pilot — Left-Side Thumb Hat';
+        refBody.innerHTML = `
+          <table class="g-table">
+            <thead><tr><th>Thumb Hat</th><th>FLT (Flight)</th><th>H-B (Hover &lt;10 kts)</th></tr></thead>
+            <tbody>
+              <tr><td>Push IN</td><td colspan="2">Show / Hide George AI Compass</td></tr>
+              <tr><td>Tap Left</td><td colspan="2">Cycle Mode: FLT → H-B → CMBT</td></tr>
+              <tr><td>Tap Up / Down</td><td>Speed + / − (G/S)</td><td>Altitude ±10 ft (0 = Land)</td></tr>
+              <tr><td>Hold Up / Down</td><td>Altitude + / −</td><td>Creep Fwd / Back</td></tr>
+              <tr><td>Hold Left / Right</td><td>Turn Heading</td><td>Slide Left / Right</td></tr>
+              <tr><td>Tap Right</td><td>Direct to Next WP</td><td>Turn Nose Where Looking</td></tr>
+            </tbody>
+          </table>`;
+      }
+
+      const clKeys = Object.keys(CHECKLISTS);
+      document.getElementById('cl-tabs').innerHTML = clKeys.map(k => `
+        <button class="f-chip ${curChecklist === k ? 'active' : ''}" onclick="selectChecklist('${k}')">${CHECKLISTS[k].name}</button>
+      `).join('');
+
+      const doneSet = new Set(JSON.parse(localStorage.getItem('dcs_cl_' + curChecklist) || '[]'));
+      const cl = CHECKLISTS[curChecklist];
+      document.getElementById('cl-list').innerHTML = cl.steps.map((s, idx) => {
+        const done = doneSet.has(idx);
+        return `
+          <div class="cl-item ${done ? 'done' : ''}" onclick="toggleCheck(${idx})">
+            <div class="cl-box">${done ? '✓' : ''}</div>
+            <div>
+              <div class="cl-step">${s.step}</div>
+              <div class="cl-hint">${s.hint}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectChecklist(k) {
+      curChecklist = k;
+      renderGuides();
+    }
+
+    function toggleCheck(idx) {
+      const key = 'dcs_cl_' + curChecklist;
+      const set = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+      if (set.has(idx)) set.delete(idx); else set.add(idx);
+      localStorage.setItem(key, JSON.stringify([...set]));
+      renderGuides();
+    }
+
+    function resetCurrentChecklist() {
+      localStorage.removeItem('dcs_cl_' + curChecklist);
+      renderGuides();
+      showToast('Checklist reset', 'ok');
+    }
+
+    function zoomDiag(delta) {
+      if (delta === 0) diagZoom = 100;
+      else diagZoom = Math.max(100, Math.min(275, diagZoom + delta));
+      document.getElementById('diag-img').style.width = diagZoom + '%';
+    }
+
+    function updateDiagram() {
+      const mod = allControls[curMod];
+      if (!mod) return;
+      document.getElementById('diag-title').textContent = mod.title + ' — Full Diagram';
+      document.getElementById('diag-img').src = mod.diagram;
+    }
+
+    function selectMod(m) {
+      curMod = m;
+      localStorage.setItem('dcs_ipad_mod', m);
+      document.querySelectorAll('.seat-btn').forEach(b => b.classList.toggle('active', b.dataset.mod === m));
+      if (m === 'ka-50-iii' && curChecklist !== 'ka50') curChecklist = 'ka50';
+      else if (m === 'ah-64d-plt' && (curChecklist === 'hellfire' || curChecklist === 'ka50')) curChecklist = 'rolling_landing';
+      else if (m === 'ah-64d-cpg' && (curChecklist === 'rolling_landing' || curChecklist === 'ka50')) curChecklist = 'hellfire';
+      selectedControlId = null;
+      renderKeypad();
+      renderStick();
+      renderSearch();
+      renderGuides();
+      updateDiagram();
+    }
+
+    function switchTab(t) {
+      curTab = t;
+      localStorage.setItem('dcs_ipad_tab', t);
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === 'tab-' + t));
+      if (t === 'stick') renderStick();
+      if (t === 'diagram') updateDiagram();
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light');
+      localStorage.setItem('dcs_ipad_theme', isLight ? 'light' : 'dark');
+      document.getElementById('theme-btn').textContent = isLight ? 'Dark' : 'Light';
+      renderStick();
+    }
+
+    async function toggleWakeLock() {
+      const btn = document.getElementById('wake-btn');
+      if (!('wakeLock' in navigator)) {
+        showToast('Keep-Awake: set iPad Auto-Lock to Never', 'warn');
+        return;
+      }
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+        btn.textContent = 'Awake: Off';
+        btn.classList.remove('on');
+      } else {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            btn.textContent = 'Awake: Off';
+            btn.classList.remove('on');
+          });
+          btn.textContent = 'Awake: ON';
+          btn.classList.add('on');
+          showToast('Screen Wake Lock active', 'ok');
+        } catch (e) {
+          showToast('Wake Lock unavailable in this view', 'warn');
+        }
+      }
+    }
+
+    async function poll() {
+      try {
+        const s = await (await fetch('/api/state', { cache: 'no-store' })).json();
+        document.getElementById('link-dot').classList.toggle('live', !!s.connected);
+        if (s.connected) {
+          document.getElementById('t-gs').textContent = s.gs_kts;
+          document.getElementById('t-agl').textContent = s.agl_ft;
+          document.getElementById('t-hdg').textContent = String(s.hdg).padStart(3, '0');
+          document.getElementById('t-vvi').textContent = (s.vvi_fpm >= 0 ? '+' : '') + s.vvi_fpm;
+          if (s.aircraft) {
+            const seatKey = s.aircraft + ':' + (s.seat ?? -1);
+            if (seatKey !== lastAutoSeatKey) {
+              lastAutoSeatKey = seatKey;
+              if (s.aircraft.includes('Ka-50') && curMod !== 'ka-50-iii') {
+                selectMod('ka-50-iii');
+                showToast('Auto-switched: Ka-50 III', 'ok');
+              } else if (s.aircraft.includes('AH-64D')) {
+                if (s.seat === 0 && curMod !== 'ah-64d-plt') {
+                  selectMod('ah-64d-plt');
+                  showToast('Auto-switched: AH-64D Pilot', 'ok');
+                } else if (s.seat === 1 && curMod !== 'ah-64d-cpg') {
+                  selectMod('ah-64d-cpg');
+                  showToast('Auto-switched: AH-64D CP/G', 'ok');
+                } else if (!curMod.startsWith('ah-64d')) {
+                  selectMod('ah-64d-plt');
+                }
+              }
+            }
+          }
+        } else {
+          lastAutoSeatKey = '';
+          document.getElementById('t-gs').textContent = '--';
+          document.getElementById('t-agl').textContent = '--';
+          document.getElementById('t-hdg').textContent = '---';
+          document.getElementById('t-vvi').textContent = '--';
+        }
+        const pill = document.getElementById('dcs-focus-pill');
+        if (s.dcs_focused) {
+          pill.textContent = 'DCS KEYS READY';
+          pill.className = 'pill ready';
+        } else {
+          pill.textContent = 'CLICK DCS FOR KEYS';
+          pill.className = 'pill warn';
+        }
+      } catch (e) {}
+    }
+
+    async function init() {
+      const params = new URLSearchParams(location.search);
+      const urlMod = params.get('mod');
+      if (urlMod && ['ah-64d-cpg','ah-64d-plt','ka-50-iii'].includes(urlMod)) curMod = urlMod;
+      const urlTab = params.get('tab');
+      if (urlTab && ['keypad','stick','search','guides','diagram'].includes(urlTab)) curTab = urlTab;
+      if (localStorage.getItem('dcs_ipad_theme') === 'light') {
+        document.body.classList.add('light');
+        document.getElementById('theme-btn').textContent = 'Dark';
+      }
+      try {
+        allControls = await (await fetch('/api/controls', { cache: 'no-store' })).json();
+      } catch (e) {}
+      renderSearchChips();
+      selectMod(curMod);
+      switchTab(curTab);
+      await poll();
+      setInterval(poll, 500);
+    }
+    init();
+  </script>
+</body>
+</html>
