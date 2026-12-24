@@ -48,6 +48,16 @@ MODULES_CONFIG = {
         'png_name': 'ka-50-iii_diagram.png',
         'kneeboard_name': 'af3f6-VKBsim Gladiator EVO R-Ka-50 iii.png',
         'title': 'Ka-50 III Black Shark (VKB Gladiator EVO R)'
+    },
+    'f-15c': {
+        'profiles': [
+            os.path.join(REPO_ROOT, 'modules', 'f-15c', 'profiles', 'VKB_Gladiator_EVO_R_F15C_Profile.diff.lua'),
+        ],
+        'out_dir': os.path.join(REPO_ROOT, 'modules', 'f-15c', 'diagrams'),
+        'svg_name': 'f-15c_diagram.svg',
+        'png_name': 'f-15c_diagram.png',
+        'kneeboard_name': os.path.join('F-15C', 'af3f6-VKBsim Gladiator EVO R-F-15C.png'),
+        'title': 'F-15C Eagle (VKB Gladiator EVO R)'
     }
 }
 
@@ -281,6 +291,7 @@ def export_module(mod_name):
         # Sync to DCS Kneeboard
         if os.path.exists(KNEEBOARD_DIR) and os.path.exists(out_png_path):
             target = os.path.join(KNEEBOARD_DIR, cfg['kneeboard_name'])
+            os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(out_png_path, target)
             print(f"[OK] Synced {mod_name} to Kneeboard -> {target}")
 

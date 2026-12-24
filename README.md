@@ -24,7 +24,7 @@ dcs-flight-controls/
 │   │   │   └── ka-50-iii_diagram.svg
 │   │   └── profiles/
 │   │       └── VKB_Gladiator_EVO_R_Ka50_III_Profile.diff.lua
-│   └── ah-64d/
+│   ├── ah-64d/
 │       ├── README.md              # AH-64D Apache guide, springless cyclic setup & George AI
 │       ├── training_program.md    # Fun-first Apache learning program (PLT & CP/G)
 │       ├── diagrams/              # Exported high-res visual control diagrams (PNG & SVG)
@@ -34,6 +34,14 @@ dcs-flight-controls/
 │           ├── VKB_Gladiator_EVO_R_AH64D_PLT_Profile.diff.lua
 │           ├── VKB_Gladiator_EVO_R_AH64D_CPG_Profile.diff.lua
 │           └── VKB_Gladiator_EVO_R_AH64D_AI_Menu_Profile.diff.lua
+│   └── f-15c/
+│       ├── README.md              # F-15C Eagle guide, springless neutral pocket & BVR radar
+│       ├── training_program.md    # Fun-first F-15C learning program (BVR, CAC & Bear Trap)
+│       ├── diagrams/              # Exported high-res visual control diagrams (PNG & SVG)
+│       │   ├── f-15c_diagram.png
+│       │   └── f-15c_diagram.svg
+│       └── profiles/
+│           └── VKB_Gladiator_EVO_R_F15C_Profile.diff.lua
 └── scripts/
     ├── deploy_to_dcs.ps1          # One-click deployment & kneeboard sync script
     └── export_diagram.py          # Headless renderer for Joystick Diagrams SVG/PNG
@@ -47,6 +55,7 @@ dcs-flight-controls/
 - **Grip**: SCG Premium Right (Space Combat Grip)
 - **Cyclic Gimbals**: Centering springs removed; nylon dry clutches tightened for true dampened helicopter cyclic feel. See [`docs/vkb_springless_helicopter_guide.md`](docs/vkb_springless_helicopter_guide.md) for full physical tuning and Nyogel 767A damping notes.
 - **Deadzone Recommendation**: In VKB Device Config (*Profile -> Axes*), set a User Deadzone (`Dz`) of `4` to `6` on X and Y axes to prevent micro-drifting when resting near center.
+- **Fixed-Wing Springless Tuning**: Fixed-wing profiles (like `F-15C`) apply a profile-only center deadzone (`6%`) and curvature (`22`) inside DCS so the dry-clutch springless stick has a clean neutral pocket without touching VKBDevCfg or the `0`/`0` linear helicopter curves.
 - **DCS Trimmer Modes**: Both modules (`Ka-50 III` and `AH-64D`) are configured to **"JOYSTICK WITHOUT SPRINGS AND FFB"** (Method `2`) in DCS `options.lua`. Rudder pedals retain spring return.
 - **Base Layout**:
   - **Left Switch (`Sw1` / `JOY_BTN25` & `JOY_BTN26`)**: Momentary 2-way toggle switch (Cockpit Zoom In/Out).
@@ -75,3 +84,4 @@ CockpitKeyboardAccelerationFast = 80.0
 
 - [Ka-50 III Black Shark](modules/ka-50-iii/README.md)
 - [AH-64D Apache](modules/ah-64d/README.md) ([Fun-First Learning Program](modules/ah-64d/training_program.md))
+- [F-15C Eagle (Flaming Cliffs)](modules/f-15c/README.md) ([Fun-First Learning Program](modules/f-15c/training_program.md))

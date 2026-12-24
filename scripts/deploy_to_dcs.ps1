@@ -2,7 +2,7 @@
 .SYNOPSIS
     Deploys profiles and global view configs from this repository to your live DCS and Joystick Diagrams installations.
 .PARAMETER Aircraft
-    The specific aircraft module to deploy (e.g. "ka-50-iii", "ah-64d", "all"). Defaults to "all".
+    The specific aircraft module to deploy (e.g. "ka-50-iii", "ah-64d", "f-15c", "all"). Defaults to "all".
 #>
 [CmdletBinding()]
 param (
@@ -104,6 +104,17 @@ if (Test-Path $ModulesDir) {
                         Write-Host "[OK] AH-64D George AI Menu profile deployed to $AiTargetDir\$LiveVkbFileName" -ForegroundColor Green
                     }
                 }
+
+                # F-15C Eagle (Flaming Cliffs)
+                if ($ModuleName -eq "f-15c") {
+                    $F15Src = "$ProfileDir\VKB_Gladiator_EVO_R_F15C_Profile.diff.lua"
+                    if (Test-Path $F15Src) {
+                        $F15TargetDir = "$DcsSavedGames\Config\Input\F-15C\joystick"
+                        if (-not (Test-Path $F15TargetDir)) { New-Item -ItemType Directory -Force -Path $F15TargetDir | Out-Null }
+                        Copy-Item $F15Src "$F15TargetDir\$LiveVkbFileName" -Force
+                        Write-Host "[OK] F-15C profile deployed to $F15TargetDir\$LiveVkbFileName" -ForegroundColor Green
+                    }
+                }
             }
         }
     }
@@ -125,6 +136,10 @@ if (Test-Path $OptionsFile) {
         $content = $content -replace '\["AH64CyclicTrimmingMethod"\] = \d+', '["AH64CyclicTrimmingMethod"] = 2'
         $modified = $true
     }
+    if ($content -match '\["AH64PedalsTrimmingMethod"\] = [02]') {
+        $content = $content -replace '\["AH64PedalsTrimmingMethod"\] = \d+', '["AH64PedalsTrimmingMethod"] = 1'
+        $modified = $true
+    }
     if ($content -match '\["Ka50TrimmingMethod"\] = [01]') {
         $content = $content -replace '\["Ka50TrimmingMethod"\] = \d+', '["Ka50TrimmingMethod"] = 2'
         $modified = $true
@@ -139,7 +154,7 @@ if (Test-Path $OptionsFile) {
     }
     if ($modified) {
         Set-Content -Path $OptionsFile -Value $content -NoNewline
-        Write-Host "[OK] DCS options.lua verified: Trimming Method set to 2 (Without Springs and FFB)" -ForegroundColor Green
+        Write-Host "[OK] DCS options.lua verified: Cyclic Trimming Method = 2 (Without Springs and FFB), AH-64D Pedals Trimming Method = 1 (Central Position Trimmer Mode)" -ForegroundColor Green
     } else {
         Write-Host "[OK] DCS options.lua trimmer settings already configured for springless cyclic." -ForegroundColor Green
     }
