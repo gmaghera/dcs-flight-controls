@@ -71,7 +71,7 @@ In **DCS World → Options → Special → AH-64D**:
   > [!IMPORTANT]
   > If left on the default *Central Position Trimmer Mode*, DCS will freeze your controls after pressing trim until you return the stick to center—which a springless stick cannot do! Setting this to **Option 2** makes trimming instantaneous and smooth.
 - **Pedals Trimming Method**:
-  - Keep on **`CENTRAL POSITION TRIMMER MODE`** (`Value = 1`) or **`INSTANT TRIM`** (`Value = 0`) because your Gladiator's **twist axis (`JOY_RZ`) still has its centering spring**.
+  - Set to **`CENTRAL POSITION TRIMMER MODE`** (`Value = 1`) so you can trim out left hover torque and immediately relax your wrist twist (`JOY_RZ`) back to center without an instant-trim double-yaw kick.
 
 ### Trimming Technique with Springless Cyclic
 1. Move the stick smoothly to establish your desired pitch and roll attitude.
@@ -119,8 +119,8 @@ When flying solo as pilot, the George AI in the front seat manages weapons, lase
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
 | **Cyclic Pitch** | `JOY_Y` | `Pitch` | `Cyclic Pitch` | `0` | `0` (Linear) | Normal |
 | **Cyclic Roll** | `JOY_X` | `Roll` | `Cyclic Roll` | `0` | `0` (Linear) | Normal |
-| **Stick Twist** | `JOY_RZ` | `Rudder (Yaw)` | `Rudder` | `2` (`0.02`) | `18` (`0.18`) | Normal (Invert in VKB firmware) |
-| **Center Wheel** | `JOY_Z` | `Collective Pitch` | `Collective` | `0` | `0` | **Slider: Yes, Invert: No** |
+| **Stick Twist** | `JOY_RZ` | `Rudder (Yaw)` | `Rudder` | `2` (`0.02`) | `28` (`0.28`), Sat Y `85%` (`0.85`) | Normal (Invert in VKB firmware) |
+| **Center Wheel** | `JOY_Z` | `Collective Pitch` | `Collective` | `0` | `User Curve (0, 14, 28, 38, 45, 50, 55, 62, 72, 86, 100)` | **Slider: Yes, Invert: No** |
 
 ### Buttons & Hats (`keyDiffs`)
 | VKB Control | DCS Button | Diagram Label | AH-64D Command | Tactical Purpose |

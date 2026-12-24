@@ -11,9 +11,10 @@ A practical, time-boxed progression plan for learning both the **Copilot/Gunner 
 - **Seat Philosophy:** You don't have to pick one seat forever. This program interleaves **Track A (Gunner / Front Seat)** and **Track B (Pilot / Back Seat)** so you get quick combat gratification early while steadily building helicopter stick-and-rudder skills.
 
 > [!NOTE]
-> **Assumptions & Map Flexibility:**
-> - The reusable training sandbox in Phase 0 uses the **free Caucasus map** so it works out of the box.
-> - Paid campaign recommendations in Phase 3 depend on which terrains you own (**NTTR / Nevada**, **Syria**, or **Persian Gulf**). If you only own Caucasus, use the **Pretense** dynamic campaign or the built-in **Instant Action** missions instead.
+> **Assumptions & Your Detected Setup:**
+> - **Maps Owned:** **Caucasus**, **Mariana Islands**, **Persian Gulf**, and **Syria** (no **NTTR / Nevada**).
+> - Your Range sandbox (`AH64D_Sandbox_Range.miz`) is already copied to `Saved Games\DCS\Missions\` from the built-in **Caucasus** Kobuleti Live Fire Range.
+> - **Outpost**, **The Four Horsemen** (Syria), and **MAD AH-64D** (Persian Gulf) all run on maps you already own. *Taming the Dragon* requires purchasing NTTR.
 > - Adjust pacing freely—repeat any session that feels shaky, or skip ahead once a skill clicks.
 
 ---
@@ -27,7 +28,7 @@ DCS stops feeling like homework when you protect your limited play time:
    - **5 min** warm-up (quick hover or TADS slew check).
    - **20 min** practicing *one* new skill.
    - **10–15 min** **payoff**—always end every session by blowing something up.
-3. **Train With Safety Nets Early:** In **DCS Options → Gameplay**, turn on **Immortal**, **Unlimited Weapons**, **Unlimited Fuel**, and **Labels** (Dot or Abbreviated) while learning systems. Turn them off one by one once muscle memory is set.
+3. **Train With Safety Nets Early:** In **DCS Options → Gameplay**, turn on **Immortal**, **Unlimited Weapons**, **Unlimited Fuel**, and **Labels** (Dot or Abbreviated) while learning systems, and set **Birds** to `0` (bird strikes just end helicopter sorties). Turn the safety nets off one by one once muscle memory is set.
 4. **Skip Boring Transit:** Use **Active Pause** when reading a page or setting up a weapon, and **Time Acceleration** (`LCtrl + Z` to speed up, `LShift + Z` to return to normal; check **Controls → General** if unbound) for long flights.
 5. **Keep a "Parking Lot" List:** When a confusing MFD page or acronym pops up mid-flight, jot it down in the [Progress Log](#progress-log) below instead of alt-tabbing for 20 minutes.
 6. **Quit While It's Still Fun:** End the session right after a satisfying pass or missile ripple—never grind until you're frustrated.
@@ -77,23 +78,29 @@ Your VKB profiles already map core Pilot, CP/G, and George AI controls. Before f
 - **George AI Menu in Both Seats:** Confirm **C1 Push** (`George AI - Show/Hide`), **C1 Up/Down/Left/Right**, and **F3** (`George AI - Multifunctional Input (Center)`) respond in both **AH-64D Pilot** and **AH-64D CP/G** (and **AH-64D AI Menu**).
 - **CP/G Stick Gap (Important):** Your current CP/G stick profile ([`VKB_Gladiator_EVO_R_AH64D_CPG_Profile.diff.lua`](profiles/VKB_Gladiator_EVO_R_AH64D_CPG_Profile.diff.lua)) maps TADS slew, MAN TRK, Laser, Fire, AutoTrack, FLIR/TV, WAS, and Sight TADS—**but does not map TADS FOV (Wide/Medium/Narrow/Zoom) or Sight Select FCR/HMD to the stick**. Those currently live on your CP/G keyboard profile ([`Keyboard_AH64D_CPG_Profile.diff.lua`](profiles/Keyboard_AH64D_CPG_Profile.diff.lua)):
   - **TADS FOV:** `E` (Wide), `M` (Medium), `N` (Narrow), `Z` (Zoom)
-  - **Sight Select:** `T` (TADS), `F` (FCR), `H` (HMD)
+  - **Sight Select:** `RShift+T` (TADS), `RShift+F` (FCR), `RShift+H` (HMD) *(plain `T` = TV, `F` = FLIR, `H` = WAS Missile)*
+  - **Other handy CP/G keyboard backups:** `LShift+I` (IAT), `RShift+S` (Sight Slave), `P` (FLIR polarity)
   - Either keep those keys handy with your left hand while using the stick, or inspect **Controls → AH-64D CP/G → TEDAC** if you later decide to double-map them.
 - **Springless Cyclic Check:** Verify **Options → Special → AH-64D → Cyclic Trimming Method** is set to **Joystick Without Springs and FFB**.
 
-### 2. Build Your Reusable Caucasus Sandbox (~15 Min)
-Open **Mission Editor → New Mission → Caucasus**:
-1. **Player Helicopter:** Place an **AH-64D_BLK_II** near a valley/airfield (e.g., Kobuleti or Vaziani).
-   - Set **Skill = Client** (or Player) and **Type = Take off from ground hot** (or create a second copy starting **Turning Point** at ~300 ft AGL / 60 kt).
-   - **Loadout:** `8× AGM-114K` (or `4× K` + `4× L` later) + `2× M151 Hydra` rocket pods.
-2. **Place 3 Target Groups (5–8 km ahead):**
-   - **Group 1 — "Static Range":** 4–6 stationary unarmed trucks in an open field.
-   - **Group 2 — "Moving Column":** 3–4 T-72/BMP vehicles driving slowly (~15 kt) along a road.
-   - **Group 3 — "Threat" (Optional Toggle):** 1 ZSU-23-4 Shilka or Strela/MANPADS tucked near trees. Keep its **Late Activation** or simply delete/re-add it when you want threats on vs. off.
-3. **Save 3 Variants:**
-   - `AH64D_Sandbox_Range.miz` (clear daytime, Threat deleted, Immortal/Unlimited on).
-   - `AH64D_Sandbox_Ambush.miz` (dusk/dawn lighting for FLIR practice, moving column + ridge cover).
-   - `AH64D_Sandbox_Hot.miz` (Threat active, normal damage settings).
+### 2. Your Range Sandbox (Ready-Made) + Ambush/Hot Variants (Build Before A3)
+
+**Already ready (`AH64D_Sandbox_Range.miz`):** Copied from DCS's built-in **Kobuleti Live Fire Range** (`AH-64D_IA_CAUC_Range.miz`) into `Saved Games\DCS\Missions\`. Launch it from the main menu via **Mission → `AH64D_Sandbox_Range.miz`**:
+- **Start:** Hot start at Kobuleti AB, evening lighting (`17:20`), with an embedded kneeboard range graphic.
+- **Pre-loaded Loadout (Hover-Friendly):** `8× AGM-114K` Hellfires, `2× M261` (`38× M151` 6PD rockets), `30%` 30 mm gun (~360 rds), and `~40%` fuel (`570 kg`), with the **FCR removed until Session A4** for comfortable OGE hover torque margin (click **Cancel** on the initial rearm popup unless you want to swap weapons).
+- **Targets:** Armor and bunkers (Hellfires), unarmored area targets (rockets), light targets (30 mm gun), an SA-6 site (SEAD), and ships offshore.
+- **Moving Targets:** Request moving armored targets anytime via the **Range Control** radio menu.
+
+**Later (before Session A3), build the Ambush and Hot variants (~15 Min):**
+Open your copied `AH64D_Sandbox_Range.miz` (or a new Caucasus mission) in the **Mission Editor**:
+1. **Player Helicopter:** Keep the hot start (or make an air-start copy at ~300 ft AGL / 60 kt) with `8× AGM-114K` (or `4× K` + `4× L` later) + `2× M151 Hydra` rocket pods.
+2. **Add / Adjust Target Groups (5–8 km ahead):**
+   - **Moving Column:** 3–4 T-72/BMP vehicles driving slowly (~15 kt) along a road.
+   - **Threat Group (Optional Toggle):** 1 ZSU-23-4 Shilka or Strela/MANPADS tucked near trees (use **Late Activation** or delete/re-add to toggle threats on/off).
+3. **Variants:**
+   - `AH64D_Sandbox_Range.miz` — **Already done** (Kobuleti Live Fire Range copy).
+   - `AH64D_Sandbox_Ambush.miz` — Save with dusk/dawn lighting for FLIR practice, moving column + ridge cover.
+   - `AH64D_Sandbox_Hot.miz` — Save with the threat group active and normal damage settings.
 
 > [!TIP]
 > **Zero-Effort Alternative:** If you don't want to open the Mission Editor right away, DCS includes built-in **Instant Action** missions for the AH-64D (free flight, gunnery ranges, and combat hot starts). Use those whenever you just want to shoot things for 20 minutes.
@@ -110,9 +117,9 @@ Start here for the quickest payoff without head tracking. Jump into the front se
 - **Official Training Match:** Look for the newer "START HERE" CP/G / TEDAC interactive mission in **Training → AH-64D** if available in your build.
 - **Setup:** `AH64D_Sandbox_Range.miz` (or hover with George holding position). Switch to CP/G seat (`2`), open George (`C1 Push`), command hover/hold.
 - **Do:**
-  1. Select **TADS** as sight (`Sight: TADS` on stick or `T` on keyboard).
-  2. Toggle **FLIR / TV** on your stick and practice stepping FOV (`E / M / N / Z` on keyboard).
-  3. Slew onto a truck with **MAN TRK** (or TADS Slew hat), engage **AutoTrack (IAT)**, and fire the **LRFD laser** (first/second detent) to get a solid range readout.
+  1. Select **TADS** as sight (`Sight: TADS` on stick or `RShift+T` on keyboard).
+  2. Toggle **FLIR / TV** on your stick (`F` / `T` on keyboard) and practice stepping FOV (`E / M / N / Z` on keyboard).
+  3. Slew onto a truck with **MAN TRK** (or TADS Slew hat), engage **AutoTrack (IAT)** (stick, or `LShift+I` on keyboard), and fire the **LRFD laser** (first/second detent) to get a solid range readout.
 - **Payoff:** Select **WAS: Gun (30mm)** and chew up the static truck group from ~1.5–2 km using your newly lased range solution.
 - **Done When:** You can smoothly switch FLIR/TV, step FOV, lock IAT on a truck, lase it, and burst-fire the 30 mm without losing sight picture.
 
@@ -144,7 +151,7 @@ Start here for the quickest payoff without head tracking. Jump into the front se
 - **Before You Fly:** Watch [Eagle Dynamics](https://www.youtube.com/@EagleDynamics) FCR / AGM-114L tutorials or check *FCR & AGM-114L* in [Chuck's AH-64D Guide](https://chucksguides.com/aircraft/dcs/ah-64d/).
 - **Setup:** Load `AGM-114L` missiles with the Longbow FCR mounted (`AH64D_Sandbox_Ambush.miz`).
 - **Do:**
-  1. Switch sight to **FCR** (`F` on keyboard; see [Phase 0](#1-check-controls--the-cpg-bind-gap)).
+  1. Switch sight to **FCR** (`RShift+F` on keyboard; see [Phase 0](#1-check-controls--the-cpg-bind-gap)).
   2. Trigger a radar scan, cycle prioritized ground targets (`NXT`), and confirm LOBL/LOAL cues for the `L` missiles.
   3. Launch 2–4 **AGM-114L** missiles in rapid succession on different prioritized targets—no continuous lasing required.
 - **Payoff:** Wipe out an entire armored column in under 60 seconds and immediately mask back behind terrain.
@@ -235,6 +242,7 @@ Before jumping into full campaigns, run 2–3 start-to-finish "mini-missions" in
 - **Sortie 1 (Gunner Focus):** Hot start → take off from back seat → fly NOE to a Battle Position → switch to front seat (`2`), tell George to hold hover, clear the convoy with Hellfires/FCR → switch back to Pilot (`1`) and fly home to land.
 - **Sortie 2 (Pilot Focus):** Fly the entire sortie from the back seat—NOE ingress, `C1`/`F3` George Hellfire strikes on air defenses, then dive in with Hydra rockets + George's 30 mm for cleanup, then RTB.
 - **Sortie 3 (Night / Dusk Raid):** Set time to dusk/night, use **FLIR**, and repeat Sortie 1 or 2.
+- **Built-In Instant Action Payoff Missions** *(display names in the DCS menu may differ slightly; from `Mods\aircraft\AH-64D\Missions\Quickstart`)*: **Caucasus** `Dawn Defense`, `Ghost_FARP`, `Herc Down`, `Tbilisi Guard`; **Syria** `Desert Rumble`, `Longshot`; **Mariana Islands** `Dawn Invasion`.
 
 ---
 
@@ -245,9 +253,9 @@ Once Phase 2 feels comfortable, pick **one** path based on the maps you own:
 ### 1. Best Structured Learning + Immersion: *Taming the Dragon* (Paid — Requires NTTR / Nevada)
 - Built by **Baltic Dragon** in collaboration with former Apache pilot **CasmoTV**, styled like *Iron Flag*.
 - Fully voiced interactive training campaign from the **Pilot (back) seat** covering hover, navigation, weapons, and radar in realistic bite-sized sorties.
-- If you own or want the **Nevada Test and Training Range (NTTR)** map, this is the single best bridge from basics to mastery without feeling like a dry tutorial.
+- If you own or want the **Nevada Test and Training Range (NTTR)** map, this is the single best bridge from basics to mastery without feeling like a dry tutorial *(you don't currently own NTTR)*.
 
-### 2. Narrative Combat Campaigns (Paid — Map-Specific)
+### 2. Narrative Combat Campaigns (Paid — Map-Specific, playable with maps you own)
 Browse the [DCS Campaigns Store](https://www.digitalcombatsimulator.com/en/shop/campaigns/) and filter by **AH-64D**:
 - **The Four Horsemen** *(Fight's On Simulations — Requires **Syria**)*: 12 narrative missions flying UK Army Air Corps operations. Great pacing and atmosphere.
 - **Outpost Campaign** *(Stone Sky — Requires **Syria**)*: 15 missions focused on counter-insurgency, convoy escort, JTAC coordination, and lower-intensity threats—very friendly for solo + George AI pacing.
@@ -289,8 +297,8 @@ Use this table to track sessions and park questions for off-clock lookup instead
 
 | Date | Session | What Clicked | Parking-Lot Questions | Fun (1–5) |
 | :--- | :--- | :--- | :--- | :---: |
-| | Phase 0 (Sandbox) | | | |
-| | A1 (Eyes On) | | | |
+| 2026-12-20 | Phase 0 (Sandbox) | Copied Kobuleti Range; tuned Collective user curve, Rudder curve/Sat Y, and Central Position pedal trim | Resolved: kept real-Apache TADS MAN TRK; baked 8× AGM-114K + 2× M151 rockets + FCR into AH64D_Sandbox_Range.miz | |
+| 2026-12-20 | A1 (Eyes On) | Controls feel much better; front seat with George flying let me focus on TADS, IAT, 30 mm gun, and Hellfire LOBL | Steady hover still difficult; had rockets loaded after rearming but could not shoot them | |
 | | A2 (SAL Hellfire) | | | |
 | | B1 (Hover Lab) | | | |
 | | A3 (George Pilot) | | | |

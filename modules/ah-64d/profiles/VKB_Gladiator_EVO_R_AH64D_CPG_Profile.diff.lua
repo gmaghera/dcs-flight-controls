@@ -47,7 +47,7 @@ local diff = {
 				[1] = {
 					["filter"] = {
 						["curvature"] = {
-							[1] = 0.18,
+							[1] = 0.28,
 						},
 						["deadzone"] = 0.02,
 						["hardwareDetent"] = false,
@@ -55,7 +55,7 @@ local diff = {
 						["hardwareDetentMax"] = 0,
 						["invert"] = false,
 						["saturationX"] = 1,
-						["saturationY"] = 1,
+						["saturationY"] = 0.85,
 						["slider"] = false,
 					},
 					["key"] = "JOY_RZ",
@@ -69,6 +69,16 @@ local diff = {
 					["filter"] = {
 						["curvature"] = {
 							[1] = 0,
+							[2] = 0.14,
+							[3] = 0.28,
+							[4] = 0.38,
+							[5] = 0.45,
+							[6] = 0.5,
+							[7] = 0.55,
+							[8] = 0.62,
+							[9] = 0.72,
+							[10] = 0.86,
+							[11] = 1,
 						},
 						["deadzone"] = 0,
 						["hardwareDetent"] = false,
@@ -171,10 +181,10 @@ local diff = {
 		["d3083pnilu3083cd52vd1vpnilvu0"] = {
 			["added"] = {
 				[1] = {
-					["key"] = "JOY_BTN8",
+					["key"] = "JOY_BTN6",
 				},
 			},
-			["name"] = "TADS Slew Down",
+			["name"] = "TADS Slew Up",
 		},
 		["d3086pnilu3086cd52vd1vpnilvu0"] = {
 			["added"] = {
@@ -187,10 +197,10 @@ local diff = {
 		["d3084pnilu3084cd52vd-1vpnilvu0"] = {
 			["added"] = {
 				[1] = {
-					["key"] = "JOY_BTN6",
+					["key"] = "JOY_BTN8",
 				},
 			},
-			["name"] = "TADS Slew Up",
+			["name"] = "TADS Slew Down",
 		},
 		["d3085pnilu3085cd52vd-1vpnilvu0"] = {
 			["added"] = {

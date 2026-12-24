@@ -188,7 +188,7 @@ local diff = {
 		["d3083pnilu3083cd52vd1vpnilvu0"] = {
 			["added"] = {
 				[1] = {
-					["key"] = "Down",
+					["key"] = "Up",
 				},
 			},
 			["name"] = "RHG Manual Tracker (MAN TRK) Switch - Up",
@@ -196,7 +196,7 @@ local diff = {
 		["d3084pnilu3084cd52vd-1vpnilvu0"] = {
 			["added"] = {
 				[1] = {
-					["key"] = "Up",
+					["key"] = "Down",
 				},
 			},
 			["name"] = "RHG Manual Tracker (MAN TRK) Switch - Down",
